@@ -1,0 +1,6 @@
+{
+  "name": "Suraj Kanojiya — Hybrid Fitness Coach",
+  "description": "Official personal brand and coaching platform for Suraj Kanojiya, Hybrid Fitness Coach, Kukkiwon Black Belt, and National Medalist based in Safdarjung Enclave, New Delhi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
