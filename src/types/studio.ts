@@ -25,10 +25,13 @@ export interface StudioMediaItem {
 export interface StudentTestimonial {
   id: string;
   clientName: string;
+  clientRole?: string;
   program: string;
   timeframe: string;
   outcome: string;
   quote: string;
+  rating?: number;
+  verifiedBadge?: string;
   createdAt: string;
 }
 

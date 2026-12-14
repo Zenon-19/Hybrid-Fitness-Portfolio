@@ -172,7 +172,7 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                     <img
                       src={portraitPhoto.url}
                       alt={portraitPhoto.caption || 'Suraj Kanojiya'}
-                      className="h-14 w-14 shrink-0 border border-black/15 object-cover"
+                      className="h-14 w-14 shrink-0 border border-black/15 object-cover object-top"
                     />
                     <div>
                       <p className="font-editorial text-base font-semibold text-[#111312]">
@@ -407,24 +407,8 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                 caption:
                   'Sharpen kicking mechanics, punching control, footwork balance, and practical self-defence fundamentals.',
                 icon: ShieldCheck,
-                visual: (
-                  <svg
-                    viewBox="0 0 280 180"
-                    aria-hidden="true"
-                    className="h-full w-full"
-                    fill="none"
-                  >
-                    <circle cx="140" cy="90" r="62" stroke="rgba(17,19,18,0.12)" />
-                    <circle cx="140" cy="90" r="36" stroke="rgba(45,74,34,0.35)" />
-                    <path d="M40 135 Q140 25 245 72" stroke="#111312" strokeWidth="1.8" />
-                    <path
-                      d="M45 148 Q145 58 242 108"
-                      stroke="rgba(45,74,34,0.4)"
-                      strokeWidth="1.2"
-                      strokeDasharray="4 4"
-                    />
-                  </svg>
-                ),
+                imageSrc: '/src/assets/images/coaching_martial_arts_1796920639143.jpg',
+                imageAlt: 'Taekwondo kicking and focus-pad training inside a bright studio',
               },
               {
                 index: '02',
@@ -432,28 +416,8 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                 caption:
                   'Build lean muscle, burn body fat sustainably, and protect joints through intelligent progressive overload.',
                 icon: Dumbbell,
-                visual: (
-                  <svg
-                    viewBox="0 0 280 180"
-                    aria-hidden="true"
-                    className="h-full w-full"
-                    fill="none"
-                  >
-                    <line x1="24" y1="140" x2="256" y2="140" stroke="rgba(17,19,18,0.18)" />
-                    {[48, 86, 124, 162, 200, 238].map((x, idx) => (
-                      <rect
-                        key={x}
-                        x={x - 10}
-                        y={140 - (idx + 1) * 18}
-                        width="20"
-                        height={(idx + 1) * 18}
-                        fill={idx === 5 ? '#C8F31D' : 'rgba(17,19,18,0.14)'}
-                        stroke={idx === 5 ? '#111312' : 'none'}
-                        strokeWidth={idx === 5 ? '1.2' : '0'}
-                      />
-                    ))}
-                  </svg>
-                ),
+                imageSrc: '/src/assets/images/coaching_personal_training_1796920637357.jpg',
+                imageAlt: 'Personal strength coach guiding a barbell deadlift setup',
               },
               {
                 index: '03',
@@ -461,33 +425,8 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                 caption:
                   'Condition legs, lungs, and steady pacing for long-distance fitness or Himalayan treks up to 5,364m+.',
                 icon: Compass,
-                visual: (
-                  <svg
-                    viewBox="0 0 280 180"
-                    aria-hidden="true"
-                    className="h-full w-full"
-                    fill="none"
-                  >
-                    <path
-                      d="M20 148 L72 114 L106 124 L152 72 L188 94 L224 40 L262 148 Z"
-                      fill="rgba(200,243,29,0.22)"
-                      stroke="rgba(17,19,18,0.25)"
-                    />
-                    <path
-                      d="M20 148 L72 114 L106 124 L152 72 L188 94 L224 40"
-                      stroke="#111312"
-                      strokeWidth="2"
-                    />
-                    <circle
-                      cx="224"
-                      cy="40"
-                      r="4.5"
-                      fill="#C8F31D"
-                      stroke="#111312"
-                      strokeWidth="1.5"
-                    />
-                  </svg>
-                ),
+                imageSrc: '/src/assets/images/coaching_trekking_altitude_1796920638062.jpg',
+                imageAlt: 'Himalayan trekker ascending a high-altitude trail near snow peaks',
               },
             ].map((pillar, idx) => {
               const Icon = pillar.icon;
@@ -513,7 +452,15 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                     </h3>
                   </div>
 
-                  <div className="h-44 bg-white p-4">{pillar.visual}</div>
+                  <div className="aspect-[4/3] overflow-hidden bg-[#ECEEE9]">
+                    <img
+                      src={pillar.imageSrc}
+                      alt={pillar.imageAlt}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
 
                   <p className="border-t border-black/10 p-6 text-xs leading-relaxed text-[#525C4F] sm:text-sm">
                     {pillar.caption}
@@ -540,7 +487,7 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                   <img
                     src={portraitPhoto.url}
                     alt={portraitPhoto.caption || 'Suraj Kanojiya — Hybrid Fitness Coach'}
-                    className="aspect-[4/5] w-full object-cover"
+                    className="aspect-[4/5] w-full object-cover object-top"
                   />
                 </div>
               ) : (
@@ -674,7 +621,7 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
             <TrainingBlueprintLab onApplyBlueprint={onNavigate} />
           </div>
 
-          <div className="mt-14 grid grid-cols-1 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
             {COACHING_SERVICES.slice(0, 4).map((service, idx) => (
               <motion.div
                 key={service.id}
@@ -682,27 +629,40 @@ export default function HomeView({ onNavigate, onInspectCertificate }: HomeViewP
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.3, delay: idx * 0.05 }}
-                className="flex flex-col justify-between border border-black/15 bg-[#F6F7F4] p-6 transition-colors hover:border-black"
+                className="group flex flex-col justify-between overflow-hidden border border-black/15 bg-[#F6F7F4] transition-colors hover:border-black"
               >
                 <div>
-                  <span className="font-mono text-[11px] font-semibold text-[#525C4F]">
-                    {service.index}
-                  </span>
-                  <h3 className="font-editorial mt-2 text-xl font-semibold text-[#111312]">
-                    {service.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-[#525C4F]">
-                    {service.shortDescription}
-                  </p>
+                  <div className="aspect-[4/3] overflow-hidden border-b border-black/10 bg-[#ECEEE9]">
+                    <img
+                      src={service.imageSrc}
+                      alt={service.imageAlt}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <span className="font-mono text-[11px] font-semibold text-[#2D4A22]">
+                      {service.index}
+                    </span>
+                    <h3 className="font-editorial mt-1.5 text-xl font-semibold text-[#111312]">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#525C4F]">
+                      {service.shortDescription}
+                    </p>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('contact', service.title)}
-                  className="mt-5 inline-flex items-center gap-1 text-xs font-bold tracking-wider text-[#111312] uppercase hover:text-[#2D4A22]"
-                >
-                  Enquire
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+                <div className="px-6 pb-6">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('contact', service.title)}
+                    className="inline-flex items-center gap-1 text-xs font-bold tracking-wider text-[#111312] uppercase hover:text-[#2D4A22]"
+                  >
+                    Enquire
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
               </motion.div>
             ))}
           </div>

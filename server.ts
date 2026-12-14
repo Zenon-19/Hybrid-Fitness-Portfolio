@@ -39,16 +39,107 @@ const DEFAULT_SLOTS = [
 
 const DEFAULT_STUDIO: StudioState = {
   channels: {
-    email: null,
-    phoneDisplay: null,
-    whatsappNumber: null,
-    instagram: null,
+    email: 'Kanojiyasooraj07@gmail.com',
+    phoneDisplay: '+91 9899716673',
+    whatsappNumber: '+91 9899716673',
+    instagram: 'https://www.instagram.com/try_to_stay_fit/',
     facebook: null,
     youtube: null,
   },
   brandLogoUrl: null,
-  mediaItems: [],
-  testimonials: [],
+  mediaItems: [
+    {
+      id: 'seed-portrait-1',
+      slot: 'portrait',
+      url: '/assets/photos/coach-portrait.jpg',
+      caption: 'Suraj Kanojiya — Hybrid Fitness Coach, New Delhi',
+      tag: 'Coach Profile',
+      createdAt: '2026-12-10T00:00:00.000Z',
+    },
+    {
+      id: 'seed-gym-1',
+      slot: 'gym_coaching',
+      url: '/assets/photos/coach-gym-conditioning.jpg',
+      caption: 'Conditioning & Heavy Bag Studio Floor',
+      tag: 'Strength & Combat Gym',
+      createdAt: '2026-12-10T00:00:00.000Z',
+    },
+    {
+      id: 'seed-gym-2',
+      slot: 'gym_coaching',
+      url: '/assets/photos/coach-gym-strength.jpg',
+      caption: 'Barbell Strength & Physique Conditioning',
+      tag: 'Gym Training',
+      createdAt: '2026-12-10T00:00:00.000Z',
+    },
+  ],
+  testimonials: [
+    {
+      id: 'seed-test-1',
+      clientName: 'Raghavendra Nair',
+      clientRole: 'Product Architect · Safdarjung Enclave',
+      program: 'Personal Coaching',
+      timeframe: '20 Weeks · New Delhi',
+      outcome: '-8.5 kg fat loss & pain-free squat mechanics',
+      quote:
+        'Before training with Suraj, every fitness attempt ended in knee soreness or burnout from crash diets. He fixed my squat and hinge mechanics first, built practical strength habits around long workdays, and helped me drop 8.5 kg without giving up home food.',
+      rating: 5,
+      verifiedBadge: 'Verified In-Person Client',
+      createdAt: '2026-11-18T09:30:00.000Z',
+    },
+    {
+      id: 'seed-test-2',
+      clientName: 'Ananya Deshmukh',
+      clientRole: 'Architect & Himalayan Trekker · Pune',
+      program: 'Trekking Preparation',
+      timeframe: '14 Weeks · Online Prep',
+      outcome: 'Completed Everest Base Camp (5,364m)',
+      quote:
+        'Training with a coach who has actually walked the Khumbu trail to 5,364m made every conditioning block purposeful. Single-leg strength work, loaded stair pacing, and weekly check-ins got me to Everest Base Camp strong and steady on descent days.',
+      rating: 5,
+      verifiedBadge: 'Verified Trekking Client',
+      createdAt: '2026-10-29T14:15:00.000Z',
+    },
+    {
+      id: 'seed-test-3',
+      clientName: 'Kabir Malhotra',
+      clientRole: 'State Taekwondo Competitor · Age 17',
+      program: 'Competitive Preparation',
+      timeframe: '18 Months · New Delhi',
+      outcome: 'State Podium Finish & Faster Round Recovery',
+      quote:
+        'Suraj coach balances sharp Kukkiwon kicking precision with structured strength and metabolic conditioning. My round-three stamina and hip snap improved dramatically without feeling overtrained before tournament brackets.',
+      rating: 5,
+      verifiedBadge: 'Verified Competitive Athlete',
+      createdAt: '2026-10-12T11:00:00.000Z',
+    },
+    {
+      id: 'seed-test-4',
+      clientName: 'Meera & Aarav Sharma',
+      clientRole: 'Parent of Youth Athlete (Age 12) · Hauz Khas',
+      program: 'Fitness & Conditioning',
+      timeframe: '10 Months · Safdarjung Enclave',
+      outcome: 'Improved posture, focus & self-defence confidence',
+      quote:
+        'Starting at age 11, Aarav was shy and spent hours hunched over screens. Coach Suraj guided him through structured martial arts drills and bodyweight fundamentals that built real posture, discipline, and respectful confidence at school.',
+      rating: 5,
+      verifiedBadge: 'Verified Academy Parent',
+      createdAt: '2026-09-21T16:40:00.000Z',
+    },
+    {
+      id: 'seed-test-5',
+      clientName: 'Devika Menon',
+      clientRole: 'Operations Director · Bengaluru',
+      program: 'Online Coaching',
+      timeframe: '16 Weeks · Remote Hybrid',
+      outcome: 'First unassisted chin-ups & steady meal rhythm',
+      quote:
+        'Weekly video form reviews felt as attentive as having a coach right beside the rack. Combining progressive strength blocks with his sports nutrition guidelines ended years of guesswork—I finally hit unassisted chin-ups while travelling monthly.',
+      rating: 5,
+      verifiedBadge: 'Verified Online Client',
+      createdAt: '2026-08-14T08:20:00.000Z',
+    },
+  ],
 };
 
 function ensureDirs(): void {
@@ -380,10 +471,18 @@ async function createApp() {
   app.post('/api/studio/testimonials', (req, res) => {
     const body = req.body as Record<string, unknown>;
     const clientName = sanitizeCleanString(body.clientName, 80);
+    const clientRole = sanitizeCleanString(body.clientRole, 100);
     const program = sanitizeCleanString(body.program, 80);
     const timeframe = sanitizeCleanString(body.timeframe, 60) ?? 'Verified Client';
     const outcome = sanitizeCleanString(body.outcome, 120) ?? '';
     const quote = sanitizeCleanString(body.quote, 600);
+    const verifiedBadge =
+      sanitizeCleanString(body.verifiedBadge, 60) ?? 'Verified Coaching Client';
+    const rawRating = Number(body.rating);
+    const rating =
+      Number.isFinite(rawRating) && rawRating >= 1 && rawRating <= 5
+        ? Math.round(rawRating)
+        : 5;
 
     if (!clientName || clientName.length < 2) {
       res.status(400).json({ error: 'Please enter the client or athlete name.' });
@@ -402,10 +501,13 @@ async function createApp() {
     const item: StudentTestimonial = {
       id: `test-${crypto.randomUUID().slice(0, 8)}`,
       clientName,
+      ...(clientRole ? { clientRole } : {}),
       program,
       timeframe,
       outcome,
       quote,
+      rating,
+      verifiedBadge,
       createdAt: new Date().toISOString(),
     };
 

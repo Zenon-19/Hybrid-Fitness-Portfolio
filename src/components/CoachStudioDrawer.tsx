@@ -1,11 +1,13 @@
 import {
   AlertCircle,
+  BadgeCheck,
   CheckCircle2,
   ImagePlus,
   Inbox,
   Link2,
   MessageSquareQuote,
   RefreshCw,
+  Star,
   Trash2,
   Upload,
   X,
@@ -88,9 +90,12 @@ export default function CoachStudioDrawer() {
 
   // Testimonial form state
   const [clientName, setClientName] = useState('');
+  const [clientRole, setClientRole] = useState('');
   const [program, setProgram] = useState(COACHING_SERVICES[0].title);
   const [timeframe, setTimeframe] = useState('');
   const [outcome, setOutcome] = useState('');
+  const [rating, setRating] = useState(5);
+  const [verifiedBadge, setVerifiedBadge] = useState('Verified In-Person Client');
   const [quote, setQuote] = useState('');
   const [savingTestimonial, setSavingTestimonial] = useState(false);
 
@@ -189,18 +194,23 @@ export default function CoachStudioDrawer() {
     setFeedback(null);
     const result = await addTestimonial({
       clientName,
+      clientRole,
       program,
       timeframe,
       outcome,
+      rating,
+      verifiedBadge,
       quote,
     });
     setSavingTestimonial(false);
     if (result.ok) {
       setClientName('');
+      setClientRole('');
       setTimeframe('');
       setOutcome('');
+      setRating(5);
       setQuote('');
-      setFeedback({ type: 'ok', text: 'Student testimonial published live.' });
+      setFeedback({ type: 'ok', text: 'Student testimonial published live to carousel.' });
     } else {
       setFeedback({ type: 'err', text: result.error ?? 'Could not save testimonial.' });
     }
@@ -623,9 +633,19 @@ export default function CoachStudioDrawer() {
                         placeholder="Client Name *"
                         className="border border-black/15 bg-white px-3 py-2 text-xs text-[#111312] focus:border-black focus:outline-none"
                       />
+                      <input
+                        type="text"
+                        value={clientRole}
+                        onChange={(e) => setClientRole(e.target.value)}
+                        placeholder="Role & City (e.g. Architect · New Delhi)"
+                        className="border border-black/15 bg-white px-3 py-2 text-xs text-[#111312] focus:border-black focus:outline-none"
+                      />
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <select
                         value={program}
                         onChange={(e) => setProgram(e.target.value)}
+                        aria-label="Coaching Program"
                         className="border border-black/15 bg-white px-3 py-2 text-xs text-[#111312] focus:border-black focus:outline-none"
                       >
                         {COACHING_SERVICES.map((s) => (
@@ -633,6 +653,18 @@ export default function CoachStudioDrawer() {
                             {s.title}
                           </option>
                         ))}
+                      </select>
+                      <select
+                        value={verifiedBadge}
+                        onChange={(e) => setVerifiedBadge(e.target.value)}
+                        aria-label="Verified Review Badge"
+                        className="border border-black/15 bg-white px-3 py-2 text-xs text-[#111312] focus:border-black focus:outline-none"
+                      >
+                        <option value="Verified In-Person Client">Verified In-Person Client</option>
+                        <option value="Verified Online Client">Verified Online Client</option>
+                        <option value="Verified Competitive Athlete">Verified Competitive Athlete</option>
+                        <option value="Verified Trekking Client">Verified Trekking Client</option>
+                        <option value="Verified Academy Parent">Verified Academy Parent</option>
                       </select>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -650,6 +682,34 @@ export default function CoachStudioDrawer() {
                         placeholder="Key Result (e.g. Completed EBC Trek)"
                         className="border border-black/15 bg-white px-3 py-2 text-xs text-[#111312] focus:border-black focus:outline-none"
                       />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3 border border-black/10 bg-white px-3 py-2">
+                      <span className="font-mono text-[11px] font-semibold text-[#525C4F] uppercase">
+                        Star Rating
+                      </span>
+                      <div className="flex items-center gap-1" role="group" aria-label="Select star rating">
+                        {[1, 2, 3, 4, 5].map((starValue) => (
+                          <button
+                            key={starValue}
+                            type="button"
+                            onClick={() => setRating(starValue)}
+                            aria-label={`${starValue} Star${starValue > 1 ? 's' : ''}`}
+                            aria-pressed={rating >= starValue}
+                            className="p-1 transition-transform hover:scale-110"
+                          >
+                            <Star
+                              className={`h-4 w-4 ${
+                                starValue <= rating
+                                  ? 'fill-[#D97706] text-[#D97706]'
+                                  : 'text-black/20'
+                              }`}
+                            />
+                          </button>
+                        ))}
+                        <span className="font-mono ml-2 text-xs font-bold text-[#111312] tabular-nums">
+                          {rating}.0
+                        </span>
+                      </div>
                     </div>
                     <textarea
                       required
@@ -678,29 +738,51 @@ export default function CoachStudioDrawer() {
                         submit them.
                       </p>
                     ) : (
-                      studio.testimonials.map((t) => (
-                        <div key={t.id} className="border border-black/15 bg-white p-4">
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-bold text-[#111312]">{t.clientName}</p>
-                              <p className="font-mono text-[11px] text-[#2D4A22]">
-                                {t.program} {t.timeframe ? `· ${t.timeframe}` : ''}
-                              </p>
+                      studio.testimonials.map((t) => {
+                        const stars = Math.min(5, Math.max(1, Math.round(t.rating ?? 5)));
+                        return (
+                          <div key={t.id} className="border border-black/15 bg-white p-4">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <p className="text-sm font-bold text-[#111312]">{t.clientName}</p>
+                                  <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-[#2D4A22] uppercase">
+                                    <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {t.verifiedBadge ?? 'Verified Client'}
+                                  </span>
+                                </div>
+                                <div className="mt-1 flex flex-wrap items-center gap-2">
+                                  <span className="inline-flex items-center gap-0.5" aria-label={`${stars} out of 5 stars`}>
+                                    {[1, 2, 3, 4, 5].map((s) => (
+                                      <Star
+                                        key={s}
+                                        className={`h-3 w-3 ${
+                                          s <= stars ? 'fill-[#D97706] text-[#D97706]' : 'text-black/15'
+                                        }`}
+                                        aria-hidden="true"
+                                      />
+                                    ))}
+                                  </span>
+                                  <span className="font-mono text-[11px] text-[#2D4A22]">
+                                    {t.program} {t.timeframe ? `· ${t.timeframe}` : ''}
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => void deleteTestimonial(t.id)}
+                                aria-label={`Delete testimonial from ${t.clientName}`}
+                                className="border border-black/15 p-1.5 text-red-700 hover:border-red-600 hover:bg-red-50"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => void deleteTestimonial(t.id)}
-                              aria-label={`Delete testimonial from ${t.clientName}`}
-                              className="border border-black/15 p-1.5 text-red-700 hover:border-red-600 hover:bg-red-50"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                            <p className="mt-2 text-xs leading-relaxed text-[#2A2F28]">
+                              &ldquo;{t.quote}&rdquo;
+                            </p>
                           </div>
-                          <p className="mt-2 text-xs leading-relaxed text-[#2A2F28]">
-                            &ldquo;{t.quote}&rdquo;
-                          </p>
-                        </div>
-                      ))
+                        );
+                      })
                     )}
                   </div>
                 </div>

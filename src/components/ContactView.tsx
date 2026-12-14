@@ -596,7 +596,12 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     </dt>
                     <dd className="mt-0.5 text-[#2A2F28]">
                       {activePhone ? (
-                        <span className="font-semibold text-[#111312]">{activePhone}</span>
+                        <a
+                          href={`tel:${activePhone.replace(/[^\d+]/g, '')}`}
+                          className="font-semibold text-[#111312] tabular-nums underline hover:text-[#2D4A22]"
+                        >
+                          {activePhone}
+                        </a>
                       ) : (
                         <span className="text-[#525C4F]">
                           Space ready for WhatsApp / phone number · Add via Coach Studio
@@ -656,7 +661,9 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         rel="noopener noreferrer"
                         className="font-semibold text-[#111312] hover:underline"
                       >
-                        Instagram
+                        {activeInstagram.includes('instagram.com/')
+                          ? `@${activeInstagram.replace(/\/+$/, '').split('/').pop()}`
+                          : 'Instagram'}
                       </a>
                     ) : (
                       'Instagram (Space ready)'

@@ -51,7 +51,7 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
                 <img
                   src={portraitPhoto.url}
                   alt={portraitPhoto.caption || 'Suraj Kanojiya — Hybrid Fitness Coach'}
-                  className="aspect-[3/4] w-full object-cover"
+                  className="aspect-[3/4] w-full object-cover object-top"
                 />
               ) : (
                 <div className="flex aspect-[3/4] flex-col items-center justify-center border border-dashed border-black/25 bg-[#F6F7F4] p-6 text-center">
