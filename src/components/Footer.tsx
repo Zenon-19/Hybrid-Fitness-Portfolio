@@ -1,5 +1,4 @@
-import { Download, MapPin, Sliders } from 'lucide-react';
-import { useStudio } from '../context/StudioContext';
+import { ArrowUpRight } from 'lucide-react';
 import { COACH_PROFILE, CONTACT_CONFIG, type PageId } from '../data/coachData';
 import BrandMark from './BrandMark';
 
@@ -7,170 +6,139 @@ interface FooterProps {
   onNavigate: (page: PageId) => void;
 }
 
+const FOOTER_LINKS: { id: PageId; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'performance', label: 'Performance' },
+  { id: 'racing', label: 'Racing' },
+  { id: 'training', label: 'Training' },
+  { id: 'journal', label: 'Journal' },
+  { id: 'contact', label: 'Contact' },
+];
+
 export default function Footer({ onNavigate }: FooterProps) {
-  const { studio, openStudioManager } = useStudio();
-  const channels = studio.channels;
-
-  const activeEmail = channels.email ?? CONTACT_CONFIG.email;
-  const activePhone = channels.phoneDisplay ?? channels.whatsappNumber ?? CONTACT_CONFIG.phoneDisplay;
-  const activeInstagram = channels.instagram ?? CONTACT_CONFIG.socials.instagram;
-  const activeFacebook = channels.facebook ?? CONTACT_CONFIG.socials.facebook;
-  const activeYoutube = channels.youtube ?? CONTACT_CONFIG.socials.youtube;
-
   return (
-    <footer className="border-t border-black/10 bg-[#F6F7F4] text-[#525C4F]">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <button
-              type="button"
-              onClick={() => onNavigate('home')}
-              className="inline-flex items-center gap-3 text-left transition-opacity hover:opacity-85"
-            >
+    <footer className="border-t border-black/12 bg-[#EDEBE5] text-[#090A0A]">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 gap-12 border-b border-black/12 pb-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-3.5">
               <BrandMark size="md" />
-              <span className="font-athletic text-2xl font-extrabold tracking-[0.14em] text-[#111312] uppercase">
-                {COACH_PROFILE.fullName}
-              </span>
-            </button>
-            <p className="mt-2 font-mono text-xs font-semibold tracking-wider text-[#2D4A22] uppercase">
-              {COACH_PROFILE.brandTitle}
-            </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#525C4F]">
-              Certified Personal Trainer, Sports Nutrition specialist, Kukkiwon 1st Dan Black Belt,
-              and National Medalist coaching clients aged 10+ in New Delhi and online.
-            </p>
-            <div className="mt-4 flex items-center gap-2 text-xs font-medium text-[#111312]">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#2D4A22]" aria-hidden="true" />
-              <span>{CONTACT_CONFIG.addressFull}</span>
+              <div>
+                <p className="font-display-athletic text-2xl tracking-[0.04em] text-[#090A0A] uppercase">
+                  {COACH_PROFILE.fullName}
+                </p>
+                <p className="text-[11px] font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
+                  {COACH_PROFILE.brandDirection} · {COACH_PROFILE.brandTagline}
+                </p>
+              </div>
             </div>
 
-            {(activeEmail || activePhone || activeInstagram || activeFacebook || activeYoutube) && (
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#111312]">
-                {activePhone && <span>{activePhone}</span>}
-                {activeEmail && (
-                  <a href={`mailto:${activeEmail}`} className="underline hover:text-[#2D4A22]">
-                    {activeEmail}
-                  </a>
-                )}
-                {activeInstagram && (
-                  <a
-                    href={activeInstagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline hover:text-[#2D4A22]"
-                  >
-                    Instagram
-                  </a>
-                )}
-                {activeFacebook && (
-                  <a
-                    href={activeFacebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline hover:text-[#2D4A22]"
-                  >
-                    Facebook
-                  </a>
-                )}
-                {activeYoutube && (
-                  <a
-                    href={activeYoutube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline hover:text-[#2D4A22]"
-                  >
-                    YouTube
-                  </a>
-                )}
-              </div>
-            )}
+            <p className="font-editorial-serif mt-6 max-w-md text-2xl leading-snug italic text-[#171919]">
+              &ldquo;{COACH_PROFILE.philosophyQuote}&rdquo;
+            </p>
           </div>
 
-          <div className="md:col-span-3">
-            <h3 className="font-mono text-xs font-semibold tracking-wider text-[#111312] uppercase">
-              Navigation
-            </h3>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {(
-                [
-                  ['home', 'Home'],
-                  ['about', 'About Coach'],
-                  ['achievements', 'Achievements'],
-                  ['coaching', 'Coaching Services'],
-                  ['certifications', 'Certifications'],
-                  ['contact', 'Book a Session'],
-                ] as const
-              ).map(([id, label]) => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(id)}
-                    className="transition-colors hover:text-[#111312]"
-                  >
-                    {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-4">
-            <h3 className="font-mono text-xs font-semibold tracking-wider text-[#111312] uppercase">
-              Credentials &amp; Coach Studio
-            </h3>
-            <div className="mt-4 space-y-3 text-sm">
-              <a
-                href={COACH_PROFILE.originalPdfPath}
-                download="Suraj-Kanojiya-Verified-Certificates.pdf"
-                className="inline-flex w-full items-center justify-center gap-2 border border-black/15 bg-white px-4 py-2.5 text-xs font-bold tracking-wider text-[#111312] uppercase transition-colors hover:border-[#111312] hover:bg-[#C8F31D] sm:w-auto"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download Verified Certificates (PDF)
-              </a>
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => openStudioManager('enquiries')}
-                  className="inline-flex items-center gap-2 border border-black/15 bg-white px-4 py-2.5 text-xs font-semibold tracking-wider text-[#111312] uppercase transition-colors hover:border-black"
-                >
-                  <Sliders className="h-3.5 w-3.5 text-[#2D4A22]" aria-hidden="true" />
-                  Manage Photos, Links &amp; Enquiries
-                </button>
-              </div>
-
-              <p className="text-xs leading-relaxed text-[#525C4F]">
-                Interactive studio area map integrates Google Maps Platform features, subject to{' '}
-                <a
-                  href="https://maps.google.com/help/terms_maps/?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-[#111312]"
-                >
-                  Google Maps End User Terms
-                </a>{' '}
-                and{' '}
-                <a
-                  href="https://policies.google.com/privacy?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-[#111312]"
-                >
-                  Privacy Policy
-                </a>
-                .
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
+                Navigation
               </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                {FOOTER_LINKS.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(item.id)}
+                      className="text-[#171919] transition-colors hover:text-[#4B4E4B] hover:underline"
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
+                Connect
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm">
+                <li>
+                  <a
+                    href={CONTACT_CONFIG.socials.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#090A0A] underline-offset-4 hover:underline"
+                  >
+                    Instagram (@try_to_stay_fit)
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={CONTACT_CONFIG.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[#090A0A] underline-offset-4 hover:underline"
+                  >
+                    WhatsApp Direct
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div className="col-span-2 sm:col-span-1">
+              <p className="text-[11px] font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
+                Direct Contact
+              </p>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#171919]">
+                <li>
+                  <a
+                    href={`mailto:${CONTACT_CONFIG.email}`}
+                    className="break-all text-[#090A0A] underline-offset-4 hover:underline"
+                  >
+                    {CONTACT_CONFIG.email}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`tel:${CONTACT_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`}
+                    className="tabular-nums text-[#090A0A] underline-offset-4 hover:underline"
+                  >
+                    {CONTACT_CONFIG.phoneDisplay}
+                  </a>
+                </li>
+                <li className="pt-1 text-xs text-[#4B4E4B]">{COACH_PROFILE.locationFull}</li>
+              </ul>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-black/10 pt-6 text-xs sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 pt-8 text-xs text-[#4B4E4B] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {COACH_PROFILE.fullName} · Hybrid Fitness Coach. All rights
-            reserved.
+            © {new Date().getFullYear()} {COACH_PROFILE.fullName}. All rights reserved.
           </p>
-          <p className="font-mono text-[11px] uppercase">
-            Safdarjung Enclave · New Delhi 110029 · India
+          <p>
+            Location maps powered by Google Maps ·{' '}
+            <a
+              href="https://maps.google.com/help/terms_maps/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[#090A0A]"
+            >
+              Terms
+            </a>{' '}
+            &amp;{' '}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-[#090A0A]"
+            >
+              Privacy
+            </a>
           </p>
         </div>
       </div>

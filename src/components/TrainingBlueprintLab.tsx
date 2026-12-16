@@ -1,5 +1,5 @@
 import { ArrowUpRight, Check, Copy, SlidersHorizontal } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import type { PageId } from '../data/coachData';
 
@@ -46,7 +46,7 @@ const TRACK_PRESETS: TrackPreset[] = [
   {
     id: 'recomposition',
     label: 'Strength & Body Recomposition',
-    serviceMatch: 'Personal Coaching',
+    serviceMatch: '1-on-1 Hybrid Performance Coaching',
     summary:
       'Balanced progressive resistance work paired with steady aerobic conditioning and practical daily nutrition habits.',
     radar: { strength: 90, striking: 42, endurance: 72, mobility: 78, nutrition: 94 },
@@ -74,7 +74,7 @@ const TRACK_PRESETS: TrackPreset[] = [
   {
     id: 'martial_arts',
     label: 'Martial Arts & Self-Defence',
-    serviceMatch: 'Personal Coaching',
+    serviceMatch: 'Martial Arts & Competitive Conditioning',
     summary:
       'Kukkiwon-rooted kicking precision, crisp punching mechanics, footwork balance, and practical self-defence readiness.',
     radar: { strength: 68, striking: 96, endurance: 80, mobility: 92, nutrition: 74 },
@@ -102,7 +102,7 @@ const TRACK_PRESETS: TrackPreset[] = [
   {
     id: 'trekking',
     label: 'Trekking & High-Altitude Prep',
-    serviceMatch: 'Trekking Preparation',
+    serviceMatch: 'High-Altitude Trekking Preparation',
     summary:
       'Step-up resilience, eccentric knee durability, weighted pack endurance, and steady Zone-2 aerobic work modeled on EBC (5,364m).',
     radar: { strength: 76, striking: 35, endurance: 98, mobility: 84, nutrition: 86 },
@@ -129,40 +129,40 @@ const TRACK_PRESETS: TrackPreset[] = [
   },
   {
     id: 'competitive',
-    label: 'Competitive Athletic Prep',
-    serviceMatch: 'Competitive Preparation',
+    label: 'Running, Cycling & Endurance Base',
+    serviceMatch: 'Running, Cycling & Endurance Base',
     summary:
-      'High-output speed, explosive force production, repeat-bout conditioning, and disciplined tapering built from competition experience.',
-    radar: { strength: 88, striking: 86, endurance: 90, mobility: 88, nutrition: 88 },
+      'Threshold intervals, aerobic engine mileage, cadence durability, and disciplined tapering built for multi-sport racing.',
+    radar: { strength: 84, striking: 40, endurance: 96, mobility: 86, nutrition: 90 },
     allocation: {
-      strength: 36,
-      conditioning: 32,
-      skillMobility: 22,
-      recoveryNutrition: 10,
+      strength: 30,
+      conditioning: 42,
+      skillMobility: 16,
+      recoveryNutrition: 12,
     },
     sampleSchedule: [
-      { day: 'Session A', focus: 'Maximal Force & Explosive Triple-Extension Power' },
-      { day: 'Session B', focus: 'Sport-Specific Agility & Reactive Speed Mechanics' },
-      { day: 'Session C', focus: 'High-Intensity Alactic/Lactic Interval Tolerance' },
-      { day: 'Session D', focus: 'Technical Precision Under Accumulated Fatigue' },
-      { day: 'Session E', focus: 'Neuromuscular Deload & Mobility Preservation' },
+      { day: 'Session A', focus: 'Zone-2 Aerobic Base Run / Bike Cadence' },
+      { day: 'Session B', focus: 'Single-Leg Tendon Strength + Core Stability' },
+      { day: 'Session C', focus: 'Lactate Threshold Intervals & Breath Control' },
+      { day: 'Session D', focus: 'Endurance Brick / Long Aerobic Volume' },
+      { day: 'Session E', focus: 'Swim Mechanics & Neuromuscular Recovery' },
     ],
     nutritionAnchor:
-      'Periodized fueling aligned with training load and weight-class management discipline.',
+      'Periodized fueling aligned with training load and glycogen restoration discipline.',
     roadmap: {
-      phase1: 'Weeks 1–4: Structural force balance, joint durability & work capacity.',
-      phase2: 'Weeks 5–8: Rate of force development & sport-specific energy systems.',
-      phase3: 'Weeks 9–12: Sharpening speed, tactical pacing & pre-competition taper.',
+      phase1: 'Weeks 1–4: Aerobic ceiling, structural joint prep & cadence mechanics.',
+      phase2: 'Weeks 5–8: Threshold build, brick transitions & elevation tolerance.',
+      phase3: 'Weeks 9–12: Sharpening pace, fueling rehearsal & race-week taper.',
     },
   },
 ];
 
 const RADAR_AXES: { key: keyof RadarProfile; label: string }[] = [
   { key: 'strength', label: 'Strength' },
-  { key: 'striking', label: 'Striking' },
+  { key: 'striking', label: 'Power' },
   { key: 'endurance', label: 'Endurance' },
   { key: 'mobility', label: 'Mobility' },
-  { key: 'nutrition', label: 'Nutrition' },
+  { key: 'nutrition', label: 'Fueling' },
 ];
 
 function computeRadarPoints(radar: RadarProfile, boost: number, radius = 78, cx = 120, cy = 115) {
@@ -186,11 +186,12 @@ interface TrainingBlueprintLabProps {
 }
 
 export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBlueprintLabProps) {
-  const [selectedTrack, setSelectedTrack] = useState<TrackKey>('recomposition');
+  const [selectedTrack, setSelectedTrack] = useState<TrackKey>('competitive');
   const [level, setLevel] = useState<LevelKey>('intermediate');
   const [daysPerWeek, setDaysPerWeek] = useState<3 | 4 | 5>(4);
   const [format, setFormat] = useState<FormatKey>('Offline — Safdarjung Enclave, New Delhi');
   const [copied, setCopied] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
 
   const preset = useMemo(
     () => TRACK_PRESETS.find((p) => p.id === selectedTrack) ?? TRACK_PRESETS[0],
@@ -211,13 +212,13 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
   const visibleSchedule = preset.sampleSchedule.slice(0, daysPerWeek);
 
   const allocationBars = [
-    { label: 'Strength', pct: preset.allocation.strength, color: '#111312' },
-    { label: 'Conditioning', pct: preset.allocation.conditioning, color: '#2D4A22' },
-    { label: 'Skill & Mobility', pct: preset.allocation.skillMobility, color: '#7D8B77' },
-    { label: 'Nutrition & Recovery', pct: preset.allocation.recoveryNutrition, color: '#C8F31D' },
+    { label: 'Strength', pct: preset.allocation.strength, color: '#090A0A' },
+    { label: 'Conditioning', pct: preset.allocation.conditioning, color: '#4B4E4B' },
+    { label: 'Skill & Mobility', pct: preset.allocation.skillMobility, color: '#A4A49C' },
+    { label: 'Fueling & Recovery', pct: preset.allocation.recoveryNutrition, color: '#C5F36A' },
   ];
 
-  const diagnosticSummaryText = `Hybrid Split: ${preset.label} (${levelInfo.label}) · ${daysPerWeek} Days/Wk · ${format}`;
+  const diagnosticSummaryText = `Training Split: ${preset.label} (${levelInfo.label}) · ${daysPerWeek} Days/Wk · ${format}`;
 
   const handleCopySummary = async () => {
     try {
@@ -231,34 +232,28 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
     }
   };
 
-  const handleBookBlueprint = () => {
-    onApplyBlueprint('contact', preset.serviceMatch, diagnosticSummaryText);
-  };
-
   return (
-    <div className="border border-black/15 bg-[#F6F7F4] p-6 text-[#111312] sm:p-10">
-      <div className="flex flex-col justify-between gap-4 border-b border-black/15 pb-6 lg:flex-row lg:items-end">
+    <div className="border border-black/15 bg-[#F5F5F0] p-6 text-[#090A0A] sm:p-10">
+      <div className="flex flex-col justify-between gap-4 border-b border-black/12 pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.16em] text-[#2D4A22] uppercase">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[#111312]" aria-hidden="true" />
-            <span>Interactive Coaching Architecture &amp; Diagnostic</span>
+          <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-[#090A0A]" aria-hidden="true" />
+            <span>Interactive Coaching Architecture</span>
           </div>
-          <h3 className="font-editorial mt-2 text-3xl font-semibold tracking-tight text-[#111312] sm:text-4xl">
-            Build Your Sample Hybrid Split
+          <h3 className="font-display-athletic mt-2 text-4xl leading-none text-[#090A0A] uppercase sm:text-5xl">
+            Configure Your Weekly Split
           </h3>
         </div>
-        <p className="max-w-md text-xs leading-relaxed text-[#525C4F] sm:text-sm">
-          Dial in your primary goal, experience tier, and weekly cadence to inspect the live
-          5-pillar balance radar, weekly session flow, and 12-week progression path.
+        <p className="max-w-md text-xs leading-relaxed text-[#4B4E4B] sm:text-sm">
+          Dial in your primary goal, experience tier, and weekly cadence to preview the 5-pillar
+          balance radar, session flow, and 12-week progression structure.
         </p>
       </div>
 
-      {/* Controls + Radar Grid */}
       <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Controls */}
         <div className="space-y-6 lg:col-span-5">
           <div>
-            <p className="font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
               01. Primary Objective
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
@@ -271,12 +266,12 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                     onClick={() => setSelectedTrack(track.id)}
                     className={`flex items-center justify-between border px-4 py-3 text-left text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-[#111312] bg-[#111312] text-white'
-                        : 'border-black/15 bg-white text-[#111312] hover:border-black/50'
+                        ? 'border-[#090A0A] bg-[#090A0A] text-[#F5F5F0]'
+                        : 'border-black/15 bg-[#EDEBE5] text-[#090A0A] hover:border-black'
                     }`}
                   >
                     <span>{track.label}</span>
-                    {active && <span className="font-mono text-[10px] text-[#C8F31D]">ACTIVE</span>}
+                    {active && <span className="text-[10px] font-bold text-[#C5F36A]">ACTIVE</span>}
                   </button>
                 );
               })}
@@ -284,7 +279,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
           </div>
 
           <div>
-            <p className="font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
               02. Current Experience Tier
             </p>
             <div className="mt-2.5 grid grid-cols-3 gap-2">
@@ -297,8 +292,8 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                     onClick={() => setLevel(mod.id)}
                     className={`border px-2.5 py-2.5 text-center text-xs font-semibold transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#111312] bg-[#2D4A22] text-white'
-                        : 'border-black/15 bg-white text-[#111312] hover:border-black/45'
+                        ? 'border-[#090A0A] bg-[#090A0A] text-[#C5F36A]'
+                        : 'border-black/15 bg-[#EDEBE5] text-[#090A0A] hover:border-black'
                     }`}
                   >
                     {mod.label}
@@ -310,7 +305,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-1">
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                 03. Weekly Session Cadence
               </p>
               <div className="mt-2.5 grid grid-cols-3 gap-2">
@@ -321,10 +316,10 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                       key={days}
                       type="button"
                       onClick={() => setDaysPerWeek(days)}
-                      className={`border py-2.5 font-mono text-xs font-semibold tabular-nums transition-colors ${
+                      className={`border py-2.5 text-xs font-bold tabular-nums transition-colors ${
                         active
-                          ? 'border-[#111312] bg-[#C8F31D] text-[#111312]'
-                          : 'border-black/15 bg-white text-[#111312] hover:border-black/45'
+                          ? 'border-[#090A0A] bg-[#C5F36A] text-[#090A0A]'
+                          : 'border-black/15 bg-[#EDEBE5] text-[#090A0A] hover:border-black'
                       }`}
                     >
                       {days} Days / Wk
@@ -335,7 +330,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
             </div>
 
             <div>
-              <p className="font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase">
+              <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                 04. Coaching Format
               </p>
               <div className="mt-2.5 grid grid-cols-3 gap-2">
@@ -354,8 +349,8 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                       onClick={() => setFormat(val)}
                       className={`border px-3 py-2.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                         active
-                          ? 'border-[#111312] bg-[#111312] text-white'
-                          : 'border-black/15 bg-white text-[#111312] hover:border-black/45'
+                          ? 'border-[#090A0A] bg-[#090A0A] text-[#F5F5F0]'
+                          : 'border-black/15 bg-[#EDEBE5] text-[#090A0A] hover:border-black'
                       }`}
                     >
                       {short}
@@ -367,27 +362,23 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
           </div>
         </div>
 
-        {/* Right Live Output Ledger + Animated 5-Axis Radar */}
-        <div className="flex flex-col justify-between border border-black/15 bg-white p-6 lg:col-span-7">
+        <div className="flex flex-col justify-between border border-black/15 bg-[#EDEBE5] p-6 lg:col-span-7">
           <div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/12 pb-4">
               <div>
-                <p className="font-mono text-[10px] tracking-wider text-[#525C4F] uppercase">
+                <p className="text-[10px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                   {levelInfo.label} Tier · {daysPerWeek} Days/Wk · {levelInfo.intensityTag}
                 </p>
-                <h4 className="font-editorial mt-0.5 text-2xl font-semibold text-[#111312]">
+                <h4 className="font-display-athletic mt-1 text-3xl text-[#090A0A] uppercase">
                   {preset.label}
                 </h4>
               </div>
-              <span className="font-mono bg-[#111312] px-2.5 py-1 text-[10px] text-[#C8F31D] uppercase">
-                {format === 'Offline — Safdarjung Enclave, New Delhi'
-                  ? 'Safdarjung Enclave'
-                  : format}
+              <span className="bg-[#090A0A] px-2.5 py-1 text-[10px] font-bold tracking-[0.14em] text-[#C5F36A] uppercase">
+                {format === 'Offline — Safdarjung Enclave, New Delhi' ? 'Safdarjung Enclave' : format}
               </span>
             </div>
 
-            {/* Interactive SVG Performance Radar + Summary Split */}
-            <div className="mt-5 grid grid-cols-1 items-center gap-6 border-b border-black/10 pb-6 md:grid-cols-12">
+            <div className="mt-5 grid grid-cols-1 items-center gap-6 border-b border-black/12 pb-6 md:grid-cols-12">
               <div className="md:col-span-5">
                 <svg
                   viewBox="0 0 240 230"
@@ -407,7 +398,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                         key={scale}
                         points={ringPts}
                         fill="none"
-                        stroke="rgba(17,19,18,0.1)"
+                        stroke="rgba(9,10,10,0.14)"
                         strokeWidth="1"
                       />
                     );
@@ -422,7 +413,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                         y1="115"
                         x2={120 + 78 * Math.cos(angle)}
                         y2={115 + 78 * Math.sin(angle)}
-                        stroke="rgba(17,19,18,0.1)"
+                        stroke="rgba(9,10,10,0.14)"
                         strokeWidth="1"
                       />
                     );
@@ -430,9 +421,13 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
 
                   <motion.polygon
                     animate={{ points: polygonPoints }}
-                    transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-                    fill="rgba(200, 243, 29, 0.42)"
-                    stroke="#111312"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 220, damping: 24 }
+                    }
+                    fill="rgba(197, 243, 106, 0.48)"
+                    stroke="#090A0A"
                     strokeWidth="2"
                   />
 
@@ -440,10 +435,14 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                     <g key={pt.axisLabel}>
                       <motion.circle
                         animate={{ cx: pt.x, cy: pt.y }}
-                        transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 220, damping: 24 }
+                        }
                         r="3.5"
-                        fill="#111312"
-                        stroke="#C8F31D"
+                        fill="#090A0A"
+                        stroke="#C5F36A"
                         strokeWidth="1.5"
                       />
                       <text
@@ -451,7 +450,7 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                         y={pt.labelY}
                         textAnchor="middle"
                         dominantBaseline="middle"
-                        className="fill-[#525C4F] font-mono text-[8.5px] font-semibold uppercase"
+                        className="fill-[#4B4E4B] text-[9px] font-bold uppercase"
                       >
                         {pt.axisLabel}
                       </text>
@@ -461,10 +460,10 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
               </div>
 
               <div className="space-y-4 md:col-span-7">
-                <p className="text-sm leading-relaxed text-[#2A2F28]">{preset.summary}</p>
+                <p className="text-sm leading-relaxed text-[#171919]">{preset.summary}</p>
 
                 <div>
-                  <div className="flex h-3 w-full overflow-hidden border border-black/15">
+                  <div className="flex h-3 w-full overflow-hidden border border-black/20">
                     {allocationBars.map((bar) => (
                       <div
                         key={bar.label}
@@ -480,12 +479,10 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                         <span
                           aria-hidden="true"
                           style={{ backgroundColor: bar.color }}
-                          className="inline-block h-2.5 w-2.5 border border-black/20"
+                          className="inline-block h-2.5 w-2.5 border border-black/25"
                         />
-                        <span className="text-[#525C4F]">{bar.label}</span>
-                        <span className="font-mono font-semibold text-[#111312] tabular-nums">
-                          {bar.pct}%
-                        </span>
+                        <span className="text-[#4B4E4B]">{bar.label}</span>
+                        <span className="font-bold text-[#090A0A] tabular-nums">{bar.pct}%</span>
                       </div>
                     ))}
                   </div>
@@ -493,13 +490,12 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
               </div>
             </div>
 
-            {/* Session Rhythm Table */}
             <AnimatePresence mode="wait">
               <motion.div
                 key={`${selectedTrack}-${daysPerWeek}`}
-                initial={{ opacity: 0, y: 6 }}
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
+                exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
                 transition={{ duration: 0.2 }}
                 className="mt-5 divide-y divide-black/10 border-b border-black/10"
               >
@@ -508,22 +504,21 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
                     key={row.day}
                     className="flex flex-col justify-between gap-1 py-2.5 text-xs sm:flex-row sm:items-center"
                   >
-                    <span className="font-mono font-semibold text-[#2D4A22] uppercase">
+                    <span className="font-bold tracking-wider text-[#090A0A] uppercase">
                       {row.day}
                     </span>
-                    <span className="font-medium text-[#111312]">{row.focus}</span>
+                    <span className="font-medium text-[#4B4E4B]">{row.focus}</span>
                   </div>
                 ))}
               </motion.div>
             </AnimatePresence>
 
-            {/* 12-Week Periodization Ribbon */}
             <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
               {[preset.roadmap.phase1, preset.roadmap.phase2, preset.roadmap.phase3].map(
                 (phaseText) => (
                   <div
                     key={phaseText}
-                    className="border border-black/10 bg-[#F6F7F4] p-3 text-[11px] leading-relaxed text-[#2A2F28]"
+                    className="border border-black/12 bg-[#F5F5F0] p-3 text-[11px] leading-relaxed text-[#171919]"
                   >
                     {phaseText}
                   </div>
@@ -531,21 +526,21 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
               )}
             </div>
 
-            <p className="mt-4 text-xs text-[#525C4F]">
-              <strong className="font-semibold text-[#111312]">Nutrition Anchor:</strong>{' '}
+            <p className="mt-4 text-xs text-[#4B4E4B]">
+              <strong className="font-semibold text-[#090A0A]">Nutrition Anchor:</strong>{' '}
               {preset.nutritionAnchor}
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-5">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-black/12 pt-5">
             <button
               type="button"
               onClick={() => void handleCopySummary()}
-              className="inline-flex items-center gap-1.5 border border-black/20 bg-white px-4 py-2.5 text-xs font-semibold text-[#111312] transition-colors hover:border-black"
+              className="inline-flex items-center gap-1.5 border border-black/20 bg-[#F5F5F0] px-4 py-2.5 text-xs font-semibold text-[#090A0A] transition-colors hover:border-black"
             >
               {copied ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#2D4A22]" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-[#090A0A]" aria-hidden="true" />
                   Split Copied
                 </>
               ) : (
@@ -558,10 +553,10 @@ export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBluep
 
             <button
               type="button"
-              onClick={handleBookBlueprint}
-              className="inline-flex items-center gap-2 bg-[#C8F31D] px-6 py-3 text-xs font-bold tracking-[0.12em] text-[#111312] uppercase transition-colors hover:bg-[#b5df14]"
+              onClick={() => onApplyBlueprint('contact', preset.serviceMatch, diagnosticSummaryText)}
+              className="inline-flex items-center gap-2 bg-[#090A0A] px-6 py-3 text-xs font-bold tracking-[0.14em] text-[#C5F36A] uppercase transition-colors hover:bg-[#171919]"
             >
-              Book Consultation With This Split
+              Enquire With This Split
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>

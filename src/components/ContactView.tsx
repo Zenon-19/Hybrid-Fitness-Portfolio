@@ -3,18 +3,14 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Facebook,
   Instagram,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
   Send,
-  Settings2,
-  Youtube,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useStudio } from '../context/StudioContext';
 import {
   COACHING_SERVICES,
   COACH_PROFILE,
@@ -40,19 +36,6 @@ interface SubmissionSuccess {
 }
 
 export default function ContactView({ prefilledService, prefilledNote }: ContactViewProps) {
-  const { studio, openStudioManager } = useStudio();
-  const channels = studio.channels;
-
-  const activeEmail = channels.email ?? CONTACT_CONFIG.email;
-  const activePhone =
-    channels.phoneDisplay ?? channels.whatsappNumber ?? CONTACT_CONFIG.phoneDisplay;
-  const whatsappHref = channels.whatsappNumber
-    ? `https://wa.me/${channels.whatsappNumber.replace(/[^\d]/g, '')}`
-    : CONTACT_CONFIG.whatsappUrl;
-  const activeInstagram = channels.instagram ?? CONTACT_CONFIG.socials.instagram;
-  const activeFacebook = channels.facebook ?? CONTACT_CONFIG.socials.facebook;
-  const activeYoutube = channels.youtube ?? CONTACT_CONFIG.socials.youtube;
-
   const [fullName, setFullName] = useState('');
   const [age, setAge] = useState('');
   const [contact, setContact] = useState('');
@@ -66,7 +49,6 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
   >('Offline — Safdarjung Enclave, New Delhi');
   const [message, setMessage] = useState(prefilledNote ?? '');
 
-  // Real Backend Slot Booking State
   const [availabilityDays, setAvailabilityDays] = useState<AvailabilityDaySummary[]>([]);
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedSlot, setSelectedSlot] = useState<string>('');
@@ -183,57 +165,57 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
   };
 
   return (
-    <div className="bg-white text-[#111312]">
-      <section className="hairline-crosshair-light border-b border-black/10 bg-[#F6F7F4] py-16 sm:py-24">
+    <div className="bg-[#F7F6F2] pt-16 text-[#090A0A]">
+      <section className="editorial-grid-light border-b border-black/10 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="font-mono text-xs font-semibold tracking-[0.16em] text-[#2D4A22] uppercase">
-            06. Contact &amp; Assessment Booking
+          <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
+            Contact · Coaching &amp; Enquiries
           </p>
-          <h1 className="font-editorial mt-3 max-w-4xl text-5xl leading-[1.0] font-semibold tracking-tight text-[#111312] sm:text-6xl lg:text-7xl">
-            Start Your <span className="text-[#525C4F]">Fitness Journey.</span>
+          <h1 className="font-display-athletic mt-3 max-w-4xl text-6xl leading-[0.9] text-[#090A0A] uppercase sm:text-7xl lg:text-8xl">
+            Let&apos;s Go Further.
           </h1>
-          <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#525C4F] sm:text-lg">
-            Reserve a live assessment time slot or request a personalised coaching plan—available in
-            person at Safdarjung Enclave, New Delhi or worldwide via online coaching.
+          <p className="mt-5 max-w-3xl text-base leading-relaxed text-[#4B4E4B] sm:text-lg">
+            Reach out for endurance coaching assessments, personal training, or high-altitude trek
+            preparation—in person at Safdarjung Enclave, New Delhi or worldwide online.
           </p>
         </div>
       </section>
 
-      <section className="py-16 sm:py-24">
+      <section className="bg-[#EDEBE5] py-16 text-[#090A0A] sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-7">
-            <div className="border border-black/15 bg-[#F6F7F4] p-6 sm:p-10">
-              <h2 className="font-editorial text-3xl font-medium tracking-tight text-[#111312] sm:text-4xl">
-                Coaching Enquiry &amp; Slot Reservation
+            <div className="border border-black/15 bg-white p-6 sm:p-10">
+              <h2 className="font-display-athletic text-4xl leading-none text-[#090A0A] uppercase sm:text-5xl">
+                Direct Enquiry &amp; Slot Reservation
               </h2>
-              <p className="mt-2 text-sm text-[#525C4F]">
-                Share your goals and pick an optional assessment time slot. Open to ages{' '}
-                {COACH_PROFILE.eligibilityAge}.
+              <p className="mt-3 text-sm text-[#4B4E4B]">
+                Share your goals and optionally reserve an assessment time slot. Coaching open to
+                ages {COACH_PROFILE.eligibilityAge}.
               </p>
 
               {successData ? (
-                <div className="mt-8 border border-black bg-[#F3F8E3] p-6 sm:p-8">
+                <div className="mt-8 border border-[#090A0A] bg-[#F7F6F2] p-6 text-[#090A0A] sm:p-8">
                   <div className="flex items-start gap-3">
                     <CheckCircle2
-                      className="mt-0.5 h-6 w-6 shrink-0 text-[#2D4A22]"
+                      className="mt-0.5 h-6 w-6 shrink-0 text-[#090A0A]"
                       aria-hidden="true"
                     />
                     <div>
-                      <p className="font-mono text-xs font-semibold tracking-wider text-[#2D4A22] uppercase">
+                      <p className="text-xs font-bold tracking-[0.16em] text-[#4B4E4B] uppercase">
                         Enquiry Recorded · Ref {successData.referenceId}
                       </p>
-                      <h3 className="font-editorial mt-1 text-3xl font-medium text-[#111312]">
+                      <h3 className="font-display-athletic mt-2 text-3xl text-[#090A0A] uppercase">
                         Thank You, {successData.fullName}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#2A2F28]">
+                      <p className="mt-2 text-sm leading-relaxed text-[#171919]">
                         Your request for{' '}
-                        <strong className="text-[#111312]">{successData.preferredService}</strong> (
-                        {successData.trainingPreference}) has been logged in our system.
+                        <strong className="text-[#090A0A]">{successData.preferredService}</strong> (
+                        {successData.trainingPreference}) has been recorded.
                         {successData.preferredDate && successData.preferredSlot && (
                           <>
                             {' '}
-                            Your requested assessment slot on{' '}
-                            <strong className="font-mono text-[#111312]">
+                            Your requested slot on{' '}
+                            <strong className="text-[#090A0A] tabular-nums">
                               {successData.preferredDate} · {successData.preferredSlot}
                             </strong>{' '}
                             has been reserved.
@@ -245,16 +227,9 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         <button
                           type="button"
                           onClick={() => setSuccessData(null)}
-                          className="border border-black/25 bg-white px-5 py-2.5 text-xs font-bold tracking-[0.12em] text-[#111312] uppercase transition-colors hover:border-black hover:bg-[#C8F31D]"
+                          className="bg-[#090A0A] px-5 py-2.5 text-xs font-bold tracking-[0.14em] text-[#C5F36A] uppercase transition-colors hover:bg-[#171919]"
                         >
                           Submit Another Enquiry
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openStudioManager('enquiries')}
-                          className="border border-black/20 bg-[#111312] px-5 py-2.5 text-xs font-bold tracking-[0.12em] text-[#C8F31D] uppercase"
-                        >
-                          View in Coach Portal
                         </button>
                       </div>
                     </div>
@@ -276,7 +251,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     <div className="sm:col-span-2">
                       <label
                         htmlFor="fullName"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
                         Full Name *
                       </label>
@@ -288,14 +263,14 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] placeholder:text-[#8C9688] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] placeholder:text-[#777B78] focus:border-[#090A0A] focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="age"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
                         Age (10+) *
                       </label>
@@ -309,7 +284,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         value={age}
                         onChange={(e) => setAge(e.target.value)}
                         placeholder="e.g. 26"
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] tabular-nums placeholder:text-[#8C9688] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] tabular-nums placeholder:text-[#777B78] focus:border-[#090A0A] focus:bg-white"
                       />
                     </div>
                   </div>
@@ -318,7 +293,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     <div>
                       <label
                         htmlFor="contact"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
                         Phone / WhatsApp Number *
                       </label>
@@ -330,14 +305,14 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         value={contact}
                         onChange={(e) => setContact(e.target.value)}
                         placeholder="+91 ..."
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] placeholder:text-[#8C9688] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] placeholder:text-[#777B78] focus:border-[#090A0A] focus:bg-white"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="email"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
                         Email Address (Optional)
                       </label>
@@ -348,7 +323,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] placeholder:text-[#8C9688] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] placeholder:text-[#777B78] focus:border-[#090A0A] focus:bg-white"
                       />
                     </div>
                   </div>
@@ -357,16 +332,16 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     <div>
                       <label
                         htmlFor="fitnessGoal"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
-                        Primary Fitness Goal *
+                        Primary Focus *
                       </label>
                       <select
                         id="fitnessGoal"
                         name="fitnessGoal"
                         value={fitnessGoal}
                         onChange={(e) => setFitnessGoal(e.target.value)}
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] focus:border-[#090A0A] focus:bg-white"
                       >
                         {FITNESS_GOALS_OPTIONS.map((goal) => (
                           <option key={goal} value={goal}>
@@ -379,16 +354,16 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     <div>
                       <label
                         htmlFor="preferredService"
-                        className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                        className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                       >
-                        Preferred Coaching Service *
+                        Coaching Track *
                       </label>
                       <select
                         id="preferredService"
                         name="preferredService"
                         value={preferredService}
                         onChange={(e) => setPreferredService(e.target.value)}
-                        className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] focus:border-[#111312]"
+                        className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] focus:border-[#090A0A] focus:bg-white"
                       >
                         {COACHING_SERVICES.map((service) => (
                           <option key={service.id} value={service.title}>
@@ -400,8 +375,8 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                   </div>
 
                   <div>
-                    <span className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase">
-                      Training Preference *
+                    <span className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
+                      Format Preference *
                     </span>
                     <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                       {(
@@ -419,8 +394,8 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                             onClick={() => setTrainingPreference(pref)}
                             className={`border px-3 py-3 text-left text-xs font-semibold transition-colors ${
                               active
-                                ? 'border-[#111312] bg-[#111312] text-[#C8F31D]'
-                                : 'border-black/15 bg-white text-[#525C4F] hover:border-black/45 hover:text-[#111312]'
+                                ? 'border-[#090A0A] bg-[#090A0A] text-[#C5F36A]'
+                                : 'border-black/20 bg-[#F7F6F2] text-[#4B4E4B] hover:border-black hover:text-[#090A0A]'
                             }`}
                           >
                             {pref}
@@ -430,10 +405,9 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     </div>
                   </div>
 
-                  {/* LIVE BACKEND CONSULTATION SLOT SCHEDULER */}
-                  <div className="border border-black/15 bg-white p-4 sm:p-5">
+                  <div className="border border-black/15 bg-[#F7F6F2] p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-[#2D4A22] uppercase">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] text-[#090A0A] uppercase">
                         <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
                         Live Assessment Slot (Optional)
                       </span>
@@ -441,7 +415,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                         <button
                           type="button"
                           onClick={() => setSelectedSlot('')}
-                          className="font-mono text-[10px] text-[#525C4F] underline hover:text-[#111312]"
+                          className="text-[11px] font-semibold text-[#4B4E4B] underline hover:text-[#090A0A]"
                         >
                           Clear Slot
                         </button>
@@ -449,9 +423,7 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                     </div>
 
                     {loadingSlots ? (
-                      <p className="mt-3 font-mono text-xs text-[#525C4F]">
-                        Checking live availability...
-                      </p>
+                      <p className="mt-3 text-xs text-[#4B4E4B]">Checking live availability...</p>
                     ) : (
                       <>
                         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -467,14 +439,14 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                                 }}
                                 className={`shrink-0 border px-3 py-2 text-left transition-colors ${
                                   active
-                                    ? 'border-[#111312] bg-[#111312] text-white'
-                                    : 'border-black/15 bg-[#F6F7F4] text-[#111312] hover:border-black'
+                                    ? 'border-[#090A0A] bg-[#090A0A] text-white'
+                                    : 'border-black/15 bg-white text-[#090A0A] hover:border-black'
                                 }`}
                               >
                                 <span className="block text-xs font-bold">{day.label}</span>
                                 <span
-                                  className={`font-mono text-[10px] tabular-nums ${
-                                    active ? 'text-[#C8F31D]' : 'text-[#525C4F]'
+                                  className={`text-[10px] tabular-nums ${
+                                    active ? 'text-[#C5F36A]' : 'text-[#4B4E4B]'
                                   }`}
                                 >
                                   {day.openCount} open
@@ -498,12 +470,12 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                                       prev === slot.time ? '' : slot.time
                                     )
                                   }
-                                  className={`flex items-center justify-between border px-3 py-2 font-mono text-xs tabular-nums transition-colors ${
+                                  className={`flex items-center justify-between border px-3 py-2 text-xs tabular-nums transition-colors ${
                                     slot.booked
-                                      ? 'cursor-not-allowed border-black/10 bg-neutral-100 text-neutral-400 line-through'
+                                      ? 'cursor-not-allowed border-black/10 bg-neutral-200 text-neutral-500 line-through'
                                       : active
-                                        ? 'border-[#111312] bg-[#C8F31D] font-bold text-[#111312]'
-                                        : 'border-black/15 bg-white text-[#111312] hover:border-black'
+                                        ? 'border-[#090A0A] bg-[#C5F36A] font-bold text-[#090A0A]'
+                                        : 'border-black/15 bg-white text-[#090A0A] hover:border-black'
                                   }`}
                                 >
                                   <span className="inline-flex items-center gap-1.5">
@@ -525,9 +497,9 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                   <div>
                     <label
                       htmlFor="message"
-                      className="block font-mono text-[11px] font-semibold tracking-wider text-[#525C4F] uppercase"
+                      className="block text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase"
                     >
-                      Additional Message / Configured Split
+                      Additional Context / Brief
                     </label>
                     <textarea
                       id="message"
@@ -535,18 +507,18 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
                       rows={4}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Share any training background, injuries, preferred schedule, or upcoming trek/competition dates..."
-                      className="mt-2 w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#111312] placeholder:text-[#8C9688] focus:border-[#111312]"
+                      placeholder="Share training history, upcoming races/treks, or preferred schedule..."
+                      className="mt-2 w-full border border-black/20 bg-[#F7F6F2] px-4 py-3 text-sm text-[#090A0A] placeholder:text-[#777B78] focus:border-[#090A0A] focus:bg-white"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2 bg-[#C8F31D] px-6 py-4 text-xs font-bold tracking-[0.14em] text-[#111312] uppercase transition-colors hover:bg-[#b8e312] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 bg-[#090A0A] px-6 py-4 text-xs font-bold tracking-[0.16em] text-[#C5F36A] uppercase transition-colors hover:bg-[#171919] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Send className="h-4 w-4" aria-hidden="true" />
-                    {submitting ? 'Submitting Enquiry...' : 'Submit Coaching Enquiry'}
+                    {submitting ? 'Submitting Enquiry...' : 'Submit Direct Enquiry'}
                   </button>
                 </form>
               )}
@@ -554,157 +526,92 @@ export default function ContactView({ prefilledService, prefilledNote }: Contact
           </div>
 
           <div className="space-y-8 lg:col-span-5">
-            <div className="border border-black/15 bg-[#F6F7F4] p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-mono text-xs font-semibold tracking-[0.16em] text-[#2D4A22] uppercase">
-                    Training Base &amp; Direct Channels
-                  </p>
-                  <h2 className="font-editorial mt-2 text-3xl font-medium text-[#111312]">
-                    New Delhi Studio &amp; Reach
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openStudioManager('channels')}
-                  title="Update WhatsApp, Email & Social Links"
-                  className="inline-flex items-center gap-1 border border-black/15 bg-white px-2.5 py-1.5 font-mono text-[10px] font-semibold text-[#111312] uppercase transition-colors hover:border-black hover:bg-[#C8F31D]"
-                >
-                  <Settings2 className="h-3 w-3" aria-hidden="true" />
-                  Edit Channels
-                </button>
-              </div>
+            <div className="border border-black/15 bg-white p-6 text-[#090A0A] sm:p-8">
+              <p className="text-xs font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
+                Base &amp; Direct Reach
+              </p>
+              <h2 className="font-display-athletic mt-2 text-3xl text-[#090A0A] uppercase">
+                New Delhi Studio
+              </h2>
 
               <dl className="mt-6 space-y-5 border-t border-black/10 pt-5 text-sm">
                 <div className="flex items-start gap-3">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#111312]" aria-hidden="true" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#090A0A]" aria-hidden="true" />
                   <div>
-                    <dt className="font-mono text-[11px] tracking-wider text-[#525C4F] uppercase">
+                    <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                       Location
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-[#111312]">
+                    <dd className="mt-0.5 font-semibold text-[#090A0A]">
                       {CONTACT_CONFIG.addressFull}
                     </dd>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#111312]" aria-hidden="true" />
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#090A0A]" aria-hidden="true" />
                   <div>
-                    <dt className="font-mono text-[11px] tracking-wider text-[#525C4F] uppercase">
+                    <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                       Contact / WhatsApp
                     </dt>
-                    <dd className="mt-0.5 text-[#2A2F28]">
-                      {activePhone ? (
-                        <a
-                          href={`tel:${activePhone.replace(/[^\d+]/g, '')}`}
-                          className="font-semibold text-[#111312] tabular-nums underline hover:text-[#2D4A22]"
-                        >
-                          {activePhone}
-                        </a>
-                      ) : (
-                        <span className="text-[#525C4F]">
-                          Space ready for WhatsApp / phone number · Add via Coach Studio
-                        </span>
-                      )}
+                    <dd className="mt-0.5">
+                      <a
+                        href={`tel:${CONTACT_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`}
+                        className="font-semibold text-[#090A0A] tabular-nums underline hover:text-[#4B4E4B]"
+                      >
+                        {CONTACT_CONFIG.phoneDisplay}
+                      </a>
                     </dd>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#111312]" aria-hidden="true" />
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#090A0A]" aria-hidden="true" />
                   <div>
-                    <dt className="font-mono text-[11px] tracking-wider text-[#525C4F] uppercase">
+                    <dt className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
                       Email
                     </dt>
-                    <dd className="mt-0.5 text-[#2A2F28]">
-                      {activeEmail ? (
-                        <a
-                          href={`mailto:${activeEmail}`}
-                          className="font-semibold text-[#111312] underline hover:text-[#2D4A22]"
-                        >
-                          {activeEmail}
-                        </a>
-                      ) : (
-                        <span className="text-[#525C4F]">
-                          Space ready for official email · Add via Coach Studio
-                        </span>
-                      )}
+                    <dd className="mt-0.5">
+                      <a
+                        href={`mailto:${CONTACT_CONFIG.email}`}
+                        className="break-all font-semibold text-[#090A0A] underline hover:text-[#4B4E4B]"
+                      >
+                        {CONTACT_CONFIG.email}
+                      </a>
                     </dd>
                   </div>
                 </div>
               </dl>
 
-              {whatsappHref && (
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-[#C8F31D] px-4 py-3 text-xs font-bold tracking-[0.12em] text-[#111312] uppercase transition-colors hover:bg-[#b8e312]"
-                >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  Message on WhatsApp
-                </a>
-              )}
+              <a
+                href={CONTACT_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-[#C5F36A] px-4 py-3 text-xs font-bold tracking-[0.14em] text-[#090A0A] uppercase transition-colors hover:bg-[#b8e65c]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Message on WhatsApp
+              </a>
 
               <div className="mt-6 border-t border-black/10 pt-5">
-                <p className="font-mono text-[11px] tracking-wider text-[#525C4F] uppercase">
-                  Social Channels
+                <p className="text-[11px] font-semibold tracking-[0.16em] text-[#4B4E4B] uppercase">
+                  Athlete Socials
                 </p>
                 <div className="mt-3 flex flex-wrap gap-3">
-                  <span className="inline-flex items-center gap-1.5 border border-black/15 bg-white px-3 py-2 text-xs text-[#525C4F]">
-                    <Instagram className="h-3.5 w-3.5 text-[#111312]" aria-hidden="true" />
-                    {activeInstagram ? (
-                      <a
-                        href={activeInstagram}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-[#111312] hover:underline"
-                      >
-                        {activeInstagram.includes('instagram.com/')
-                          ? `@${activeInstagram.replace(/\/+$/, '').split('/').pop()}`
-                          : 'Instagram'}
-                      </a>
-                    ) : (
-                      'Instagram (Space ready)'
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 border border-black/15 bg-white px-3 py-2 text-xs text-[#525C4F]">
-                    <Facebook className="h-3.5 w-3.5 text-[#111312]" aria-hidden="true" />
-                    {activeFacebook ? (
-                      <a
-                        href={activeFacebook}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-[#111312] hover:underline"
-                      >
-                        Facebook
-                      </a>
-                    ) : (
-                      'Facebook (Space ready)'
-                    )}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 border border-black/15 bg-white px-3 py-2 text-xs text-[#525C4F]">
-                    <Youtube className="h-3.5 w-3.5 text-[#111312]" aria-hidden="true" />
-                    {activeYoutube ? (
-                      <a
-                        href={activeYoutube}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-[#111312] hover:underline"
-                      >
-                        YouTube
-                      </a>
-                    ) : (
-                      'YouTube (Optional)'
-                    )}
-                  </span>
+                  <a
+                    href={CONTACT_CONFIG.socials.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 border border-black/15 bg-[#F7F6F2] px-3.5 py-2 text-xs font-semibold text-[#090A0A] transition-colors hover:border-black"
+                  >
+                    <Instagram className="h-3.5 w-3.5 text-[#090A0A]" aria-hidden="true" />
+                    @try_to_stay_fit
+                  </a>
                 </div>
               </div>
             </div>
 
             <div>
-              <h3 className="font-mono mb-3 text-xs font-semibold tracking-[0.16em] text-[#525C4F] uppercase">
+              <h3 className="mb-3 text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
                 Location Map · Safdarjung Enclave
               </h3>
               <LocationMap />

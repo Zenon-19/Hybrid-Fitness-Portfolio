@@ -135,20 +135,20 @@ function SafdarjungMapContent() {
 
   if (loadingStatus === APILoadingStatus.FAILED || loadingStatus === APILoadingStatus.AUTH_FAILURE) {
     return (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center border border-black/15 bg-[#F6F7F4] p-6 text-center sm:h-[440px]">
-        <MapPin className="h-8 w-8 text-[#111312]" aria-hidden="true" />
-        <p className="font-editorial mt-3 text-2xl font-medium text-[#111312]">
+      <div className="flex h-[380px] w-full flex-col items-center justify-center border border-black/15 bg-[#F5F5F0] p-6 text-center sm:h-[420px]">
+        <MapPin className="h-8 w-8 text-[#090A0A]" aria-hidden="true" />
+        <p className="font-display-athletic mt-3 text-3xl text-[#090A0A] uppercase">
           Safdarjung Enclave, New Delhi – 110029
         </p>
-        <p className="mt-1 max-w-sm text-sm text-[#525C4F]">
-          Interactive map preview is temporarily unavailable. Use the link below to open the
-          location directly in Google Maps.
+        <p className="mt-2 max-w-sm text-sm text-[#4B4E4B]">
+          Interactive map preview is temporarily unavailable. Open the location directly in Google
+          Maps.
         </p>
         <a
           href="https://www.google.com/maps/search/?api=1&query=Safdarjung+Enclave+New+Delhi+110029+India"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 bg-[#C8F31D] px-5 py-2.5 text-xs font-bold tracking-wider text-[#111312] uppercase hover:bg-[#b8e312]"
+          className="mt-5 inline-flex items-center gap-2 bg-[#090A0A] px-5 py-2.5 text-xs font-bold tracking-wider text-[#C5F36A] uppercase"
         >
           Open in Google Maps
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -159,17 +159,17 @@ function SafdarjungMapContent() {
 
   if (lookupError) {
     return (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center border border-black/15 bg-[#F6F7F4] p-6 text-center sm:h-[440px]">
-        <MapPin className="h-8 w-8 text-[#111312]" aria-hidden="true" />
-        <p className="font-editorial mt-3 text-2xl font-medium text-[#111312]">
+      <div className="flex h-[380px] w-full flex-col items-center justify-center border border-black/15 bg-[#F5F5F0] p-6 text-center sm:h-[420px]">
+        <MapPin className="h-8 w-8 text-[#090A0A]" aria-hidden="true" />
+        <p className="font-display-athletic mt-3 text-3xl text-[#090A0A] uppercase">
           {CONTACT_CONFIG.locationLabel}
         </p>
-        <p className="mt-1 text-sm text-[#525C4F]">{lookupError}</p>
+        <p className="mt-1 text-sm text-[#4B4E4B]">{lookupError}</p>
         <a
           href="https://www.google.com/maps/search/?api=1&query=Safdarjung+Enclave+New+Delhi+110029+India"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 border border-black/20 bg-white px-5 py-2.5 text-xs font-bold tracking-wider text-[#111312] uppercase hover:border-black hover:bg-[#C8F31D]"
+          className="mt-5 inline-flex items-center gap-2 bg-[#090A0A] px-5 py-2.5 text-xs font-bold tracking-wider text-[#C5F36A] uppercase"
         >
           Open in Google Maps
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -180,8 +180,8 @@ function SafdarjungMapContent() {
 
   if (!resolvedPlace) {
     return (
-      <div className="flex h-[400px] w-full items-center justify-center border border-black/15 bg-[#F6F7F4] sm:h-[440px]">
-        <p className="font-mono text-xs tracking-wider text-[#525C4F] uppercase">
+      <div className="flex h-[380px] w-full items-center justify-center border border-black/15 bg-[#F5F5F0] sm:h-[420px]">
+        <p className="text-xs font-semibold tracking-wider text-[#4B4E4B] uppercase">
           Loading Safdarjung Enclave Map...
         </p>
       </div>
@@ -194,7 +194,7 @@ function SafdarjungMapContent() {
 
   return (
     <div className="space-y-3">
-      <div className="h-[400px] w-full overflow-hidden border border-black/15 sm:h-[440px]">
+      <div className="h-[380px] w-full overflow-hidden border border-black/15 sm:h-[420px]">
         <GoogleMap
           defaultCenter={resolvedPlace.location}
           defaultZoom={15}
@@ -209,7 +209,7 @@ function SafdarjungMapContent() {
             title="Suraj Kanojiya — Safdarjung Enclave, New Delhi"
             onClick={() => setInfoOpen((prev) => !prev)}
           >
-            <Pin background="#111312" borderColor="#C8F31D" glyphColor="#C8F31D" scale={1.15} />
+            <Pin background="#090A0A" borderColor="#C5F36A" glyphColor="#C5F36A" scale={1.15} />
           </AdvancedMarker>
 
           {infoOpen && marker && (
@@ -218,25 +218,25 @@ function SafdarjungMapContent() {
               maxWidth={260}
               onCloseClick={() => setInfoOpen(false)}
             >
-              <div className="p-1 text-[#111312]">
-                <p className="text-xs font-bold tracking-wide text-[#2D4A22] uppercase">
-                  Coaching Base · New Delhi
+              <div className="p-1 text-[#090A0A]">
+                <p className="text-xs font-bold tracking-wide text-[#090A0A] uppercase">
+                  Athlete Base · New Delhi
                 </p>
                 <p className="mt-0.5 text-sm font-bold">{resolvedPlace.displayName}</p>
-                <p className="mt-1 text-xs text-[#525C4F]">{resolvedPlace.formattedAddress}</p>
+                <p className="mt-1 text-xs text-[#4B4E4B]">{resolvedPlace.formattedAddress}</p>
               </div>
             </InfoWindow>
           )}
         </GoogleMap>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-black/15 bg-[#F6F7F4] px-4 py-2.5 text-xs">
-        <span className="font-mono text-[#525C4F]">{resolvedPlace.formattedAddress}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border border-black/15 bg-[#F5F5F0] px-4 py-2.5 text-xs">
+        <span className="text-[#4B4E4B]">{resolvedPlace.formattedAddress}</span>
         <a
           href={mapsLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-bold tracking-wider text-[#111312] uppercase hover:text-[#2D4A22]"
+          className="inline-flex items-center gap-1.5 font-bold tracking-wider text-[#090A0A] uppercase hover:underline"
         >
           Open in Google Maps
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -251,19 +251,19 @@ export default function LocationMap() {
 
   if (!apiKey) {
     return (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center border border-black/15 bg-[#F6F7F4] p-6 text-center sm:h-[440px]">
-        <MapPin className="h-8 w-8 text-[#111312]" aria-hidden="true" />
-        <p className="font-editorial mt-3 text-2xl font-medium text-[#111312]">
+      <div className="flex h-[380px] w-full flex-col items-center justify-center border border-black/15 bg-[#F5F5F0] p-6 text-center sm:h-[420px]">
+        <MapPin className="h-8 w-8 text-[#090A0A]" aria-hidden="true" />
+        <p className="font-display-athletic mt-3 text-3xl text-[#090A0A] uppercase">
           {CONTACT_CONFIG.locationLabel}
         </p>
-        <p className="mt-1 max-w-sm text-sm text-[#525C4F]">
-          In-person coaching available in Safdarjung Enclave, South Delhi.
+        <p className="mt-1 max-w-sm text-sm text-[#4B4E4B]">
+          Training base in Safdarjung Enclave, South Delhi.
         </p>
         <a
           href="https://www.google.com/maps/search/?api=1&query=Safdarjung+Enclave+New+Delhi+110029+India"
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 inline-flex items-center gap-2 bg-[#C8F31D] px-5 py-2.5 text-xs font-bold tracking-wider text-[#111312] uppercase hover:bg-[#b8e312]"
+          className="mt-5 inline-flex items-center gap-2 bg-[#090A0A] px-5 py-2.5 text-xs font-bold tracking-wider text-[#C5F36A] uppercase"
         >
           Open in Google Maps
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
