@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react';
-import { ATHLETIC_MILESTONES, UPCOMING_RACES } from '../data/coachData';
+import { ATHLETIC_MILESTONES } from '../data/coachData';
+import EventEmblemLogos from './EventEmblemLogos';
 
 export default function RaceCalendarSection() {
   const prefersReducedMotion = useReducedMotion();
@@ -13,67 +14,24 @@ export default function RaceCalendarSection() {
         <div className="flex flex-col justify-between gap-6 border-b border-black/12 pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
-              05. Competitions &amp; Career Honours
+              05. Arenas &amp; Career Honours
             </p>
             <h2
               id="race-calendar-heading"
               className="font-display-athletic mt-3 text-5xl leading-[0.95] text-[#090A0A] uppercase sm:text-6xl lg:text-7xl"
             >
-              The Next Finish Line.
+              Arenas &amp; Career Honours.
             </h2>
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#4B4E4B]">
-            2026–2027 regional endurance starts alongside more than a decade of state, national, and
-            high-altitude milestones.
+            Hybrid race formats, alpine expeditions, and endurance benchmarks—grounded in more than
+            a decade of state, national, and high-altitude milestones.
           </p>
         </div>
 
-        {/* Upcoming Competitions Calendar */}
-        <div className="mt-12">
-          <div className="flex items-center justify-between pb-4">
-            <h3 className="text-xs font-semibold tracking-[0.18em] text-[#4B4E4B] uppercase">
-              Upcoming Calendar · 2026–2027 Season
-            </h3>
-            <span className="text-xs font-medium text-[#4B4E4B] tabular-nums">
-              {UPCOMING_RACES.length} Scheduled Events
-            </span>
-          </div>
-
-          <div className="divide-y divide-black/10 border-t border-b border-black/15 bg-[#F7F6F2]">
-            {UPCOMING_RACES.map((race) => (
-              <div
-                key={race.id}
-                className="grid grid-cols-1 gap-4 px-5 py-6 md:grid-cols-12 md:items-center"
-              >
-                <div className="text-xs font-bold tracking-[0.12em] text-[#090A0A] uppercase tabular-nums md:col-span-2">
-                  {race.date}
-                </div>
-                <div className="md:col-span-5">
-                  <h4 className="font-display-athletic text-2xl tracking-wide text-[#090A0A] uppercase">
-                    {race.eventName}
-                  </h4>
-                  <p className="mt-1 text-xs text-[#4B4E4B]">{race.targetNote}</p>
-                </div>
-                <div className="text-sm font-medium text-[#171919] md:col-span-3">
-                  {race.location}
-                </div>
-                <div className="flex items-center justify-between gap-3 text-xs uppercase md:col-span-2 md:justify-end">
-                  <span className="font-medium text-[#4B4E4B]">{race.category}</span>
-                  <span
-                    className={`px-2.5 py-1 text-[10px] font-bold tracking-wider ${
-                      race.status === 'Registered'
-                        ? 'bg-[#C5F36A] text-[#090A0A]'
-                        : 'border border-black/20 bg-white text-[#090A0A]'
-                    }`}
-                  >
-                    {race.status}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Endurance Arenas & Event Emblem Logos */}
+        <EventEmblemLogos />
 
         {/* Athletic Results & Honours Timeline */}
         <div className="mt-16">

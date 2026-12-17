@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { COACH_PROFILE, EDITORIAL_IMAGES, type PageId } from '../data/coachData';
+import ClientStoriesSlider from './ClientStoriesSlider';
 import DisciplinesShowcase from './DisciplinesShowcase';
 import JournalSection from './JournalSection';
 import PerformanceSection, { type DisciplineTab } from './PerformanceSection';
@@ -221,7 +222,10 @@ export default function HomeView({ onNavigate, onExploreDiscipline }: HomeViewPr
       {/* SECTION 06 — TRAINING */}
       <TrainingOverviewSection onNavigate={onNavigate} />
 
-      {/* SECTION 07 — JOURNAL */}
+      {/* SECTION 07 — CLIENT TRANSFORMATIONS SLIDER */}
+      <ClientStoriesSlider onEnquire={onNavigate} />
+
+      {/* SECTION 08 — JOURNAL */}
       <JournalSection onNavigate={onNavigate} />
     </div>
   );

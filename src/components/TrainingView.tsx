@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { COACHING_SERVICES, type PageId } from '../data/coachData';
+import ClientStoriesSlider from './ClientStoriesSlider';
 import TrainingBlueprintLab from './TrainingBlueprintLab';
 import TrainingOverviewSection from './TrainingOverviewSection';
 
@@ -93,6 +94,8 @@ export default function TrainingView({ onNavigate }: TrainingViewProps) {
           </div>
         </div>
       </section>
+
+      <ClientStoriesSlider onEnquire={onNavigate} />
     </div>
   );
 }
