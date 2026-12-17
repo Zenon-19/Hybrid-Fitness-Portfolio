@@ -19,19 +19,20 @@ export default function DisciplinesShowcase({ onExploreDiscipline }: Disciplines
         <div className="flex flex-col justify-between gap-6 border-b border-black/12 pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
-              04. Core Disciplines
+              04. Hybrid Training Architecture
             </p>
             <h2
               id="disciplines-heading"
               className="font-display-athletic mt-3 text-5xl leading-[0.95] text-[#090A0A] uppercase sm:text-6xl lg:text-7xl"
             >
-              Three Sports. One Pursuit.
+              Hybrid First. Built To Last.
             </h2>
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#4B4E4B]">
-            Each discipline demands its own biomechanics, aerobic rhythm, and patience. Together,
-            they forge durable, lifelong endurance.
+            Structural barbell strength and metabolic conditioning lead every week—supported by
+            compromised running and low-impact aerobic modalities rather than isolated single-sport
+            volume.
           </p>
         </div>
 

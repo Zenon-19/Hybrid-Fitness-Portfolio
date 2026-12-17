@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ENDURANCE_BENCHMARKS, KEY_METRICS } from '../data/coachData';
 import AnimatedCounter from './AnimatedCounter';
 
-export type DisciplineTab = 'running' | 'cycling' | 'swimming' | 'triathlon';
+export type DisciplineTab = 'hybrid' | 'running' | 'cycling' | 'swimming' | 'triathlon';
 
 interface PerformanceSectionProps {
   initialDiscipline?: DisciplineTab;
@@ -11,33 +11,39 @@ interface PerformanceSectionProps {
 
 const DISCIPLINE_TABS: { id: DisciplineTab; label: string; index: string; subtitle: string }[] = [
   {
+    id: 'hybrid',
+    label: 'Hybrid & HYROX',
+    index: '01',
+    subtitle: 'Barbell strength paired with sleds, ergs, and compromised HYROX running splits.',
+  },
+  {
     id: 'running',
     label: 'Running',
-    index: '01',
+    index: '02',
     subtitle: 'Road time trials, aerobic threshold pacing, and distance durability.',
   },
   {
     id: 'cycling',
     label: 'Cycling',
-    index: '02',
+    index: '03',
     subtitle: 'Sustained power output, saddle endurance, and climbing cadence.',
   },
   {
     id: 'swimming',
     label: 'Swimming',
-    index: '03',
+    index: '04',
     subtitle: 'Pool lap efficiency, controlled splits, and continuous endurance distance.',
   },
   {
     id: 'triathlon',
     label: 'Triathlon',
-    index: '04',
-    subtitle: 'Multi-sport brick conditioning across Sprint, Olympic, 70.3, and Iron-distance tracks.',
+    index: '05',
+    subtitle: 'Cross-modal conditioning across Sprint, Olympic, 70.3, and endurance tracks.',
   },
 ];
 
 export default function PerformanceSection({
-  initialDiscipline = 'running',
+  initialDiscipline = 'hybrid',
 }: PerformanceSectionProps) {
   const [activeTab, setActiveTab] = useState<DisciplineTab>(initialDiscipline);
   const prefersReducedMotion = useReducedMotion();
@@ -56,7 +62,7 @@ export default function PerformanceSection({
         <div className="flex flex-col justify-between gap-6 border-b border-black/12 pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
-              03. Performance Ledger
+              03. Hybrid Performance Ledger
             </p>
             <h2
               id="performance-heading"
@@ -67,8 +73,8 @@ export default function PerformanceSection({
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#4B4E4B]">
-            Fifteen years of athletic consistency across competitive combat sport, high-altitude
-            trekking, and multi-sport endurance benchmarks.
+            Fifteen years of athletic consistency led by hybrid strength-endurance benchmarks—with
+            supporting telemetry across road running, cycling, swimming, and high-altitude trekking.
           </p>
         </div>
 

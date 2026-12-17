@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
 import type { PageId } from '../data/coachData';
 
-type TrackKey = 'recomposition' | 'martial_arts' | 'trekking' | 'competitive';
+type TrackKey = 'hybrid' | 'recomposition' | 'martial_arts' | 'trekking' | 'competitive';
 type LevelKey = 'beginner' | 'intermediate' | 'athlete';
 type FormatKey = 'Offline — Safdarjung Enclave, New Delhi' | 'Online Coaching' | 'Hybrid';
 
@@ -43,6 +43,34 @@ const LEVEL_MODIFIERS: { id: LevelKey; label: string; intensityTag: string; boos
 ];
 
 const TRACK_PRESETS: TrackPreset[] = [
+  {
+    id: 'hybrid',
+    label: 'Hybrid Training & HYROX Engine',
+    serviceMatch: '1-on-1 Hybrid Performance Coaching',
+    summary:
+      'Barbell compounds, heavy sled pushes/pulls, erg conditioning, and compromised running intervals balanced for total hybrid athletic output.',
+    radar: { strength: 92, striking: 74, endurance: 90, mobility: 84, nutrition: 92 },
+    allocation: {
+      strength: 38,
+      conditioning: 36,
+      skillMobility: 14,
+      recoveryNutrition: 12,
+    },
+    sampleSchedule: [
+      { day: 'Session A', focus: 'Lower Compound Strength + Sled Push/Pull Power' },
+      { day: 'Session B', focus: 'Threshold Running + SkiErg / Row Compromised Brick' },
+      { day: 'Session C', focus: 'Upper Strength + Farmers Carry & Wall Ball Stamina' },
+      { day: 'Session D', focus: 'Zone-2 Aerobic Base Run or Low-Impact Bike Flush' },
+      { day: 'Session E', focus: 'Full-Body HYROX Simulation & Hip Mobility Flow' },
+    ],
+    nutritionAnchor:
+      'Targeted carbohydrate timing around high-output hybrid bricks with steady daily protein anchors.',
+    roadmap: {
+      phase1: 'Weeks 1–4: Lifting mechanics, erg pacing efficiency & Zone-2 running base.',
+      phase2: 'Weeks 5–8: Compromised 1 km transitions after sleds, lunges & loaded carries.',
+      phase3: 'Weeks 9–12: Race-pace HYROX simulations, taper recovery & fueling rehearsal.',
+    },
+  },
   {
     id: 'recomposition',
     label: 'Strength & Body Recomposition',
@@ -186,7 +214,7 @@ interface TrainingBlueprintLabProps {
 }
 
 export default function TrainingBlueprintLab({ onApplyBlueprint }: TrainingBlueprintLabProps) {
-  const [selectedTrack, setSelectedTrack] = useState<TrackKey>('competitive');
+  const [selectedTrack, setSelectedTrack] = useState<TrackKey>('hybrid');
   const [level, setLevel] = useState<LevelKey>('intermediate');
   const [daysPerWeek, setDaysPerWeek] = useState<3 | 4 | 5>(4);
   const [format, setFormat] = useState<FormatKey>('Offline — Safdarjung Enclave, New Delhi');

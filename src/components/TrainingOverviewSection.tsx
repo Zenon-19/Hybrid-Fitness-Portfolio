@@ -13,27 +13,27 @@ export default function TrainingOverviewSection({ onNavigate }: TrainingOverview
   const volumeBlocks = [
     {
       code: 'TRN-01',
-      label: 'Weekly Total Volume',
+      label: 'Weekly Hybrid Volume',
       value: WEEKLY_TRAINING_SNAPSHOT.totalVolume,
       note: WEEKLY_TRAINING_SNAPSHOT.weekLabel,
     },
     {
       code: 'TRN-02',
-      label: 'Running Distance',
-      value: WEEKLY_TRAINING_SNAPSHOT.runningDistance,
-      note: 'Aerobic Base & Threshold',
+      label: 'Barbell & Sled Strength',
+      value: WEEKLY_TRAINING_SNAPSHOT.strengthBlocks,
+      note: 'Compound Power & Carries',
     },
     {
       code: 'TRN-03',
-      label: 'Cycling Distance',
-      value: WEEKLY_TRAINING_SNAPSHOT.cyclingDistance,
-      note: 'Endurance Rides & Cadence',
+      label: 'Compromised Run & HYROX',
+      value: WEEKLY_TRAINING_SNAPSHOT.runningDistance,
+      note: 'Threshold Pace & Stations',
     },
     {
       code: 'TRN-04',
-      label: 'Swimming Distance',
-      value: WEEKLY_TRAINING_SNAPSHOT.swimmingDistance,
-      note: 'Lap Efficiency & Breath Control',
+      label: 'Aerobic Support Volume',
+      value: WEEKLY_TRAINING_SNAPSHOT.aerobicFlushDistance,
+      note: 'Low-Impact Bike & Swim Flush',
     },
   ];
 
@@ -46,7 +46,7 @@ export default function TrainingOverviewSection({ onNavigate }: TrainingOverview
         <div className="flex flex-col justify-between gap-6 border-b border-black/12 pb-10 lg:flex-row lg:items-end">
           <div>
             <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
-              06. Daily Discipline
+              06. Daily Hybrid Discipline
             </p>
             <h2
               id="training-heading"
@@ -57,8 +57,8 @@ export default function TrainingOverviewSection({ onNavigate }: TrainingOverview
           </div>
 
           <p className="max-w-md text-sm leading-relaxed text-[#4B4E4B]">
-            Typical weekly multi-sport conditioning schedule balancing aerobic base mileage with
-            barbell durability.
+            Weekly hybrid conditioning balance uniting barbell strength blocks, sled ergs, and
+            compromised running ahead of secondary aerobic volume.
           </p>
         </div>
 

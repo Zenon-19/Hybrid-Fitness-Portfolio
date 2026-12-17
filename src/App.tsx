@@ -14,7 +14,7 @@ import type { PageId } from './data/coachData';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<PageId>('home');
-  const [selectedDiscipline, setSelectedDiscipline] = useState<DisciplineTab>('running');
+  const [selectedDiscipline, setSelectedDiscipline] = useState<DisciplineTab>('hybrid');
   const [prefilledService, setPrefilledService] = useState<string | undefined>(undefined);
   const [prefilledNote, setPrefilledNote] = useState<string | undefined>(undefined);
   const prefersReducedMotion = useReducedMotion();

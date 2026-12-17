@@ -14,14 +14,15 @@ export default function TrainingView({ onNavigate }: TrainingViewProps) {
       <section className="editorial-grid-light border-b border-black/10 py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-[0.2em] text-[#4B4E4B] uppercase">
-            Training · Daily Preparation &amp; Coaching
+            Training · Hybrid Conditioning &amp; Coaching
           </p>
           <h1 className="font-display-athletic mt-3 text-6xl leading-[0.9] text-[#090A0A] uppercase sm:text-7xl lg:text-8xl">
             The Work Nobody Sees.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#4B4E4B] sm:text-lg">
-            Daily multi-sport volume paired with structured 1-on-1 athletic coaching for endurance
-            athletes, Himalayan trekkers, martial artists, and everyday movers (ages 10+).
+            Hybrid strength and engine splits uniting barbell progression, HYROX erg conditioning,
+            and structured 1-on-1 coaching backed by certified Personal Training &amp; Sports
+            Nutrition credentials.
           </p>
         </div>
       </section>

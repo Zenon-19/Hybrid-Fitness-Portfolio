@@ -5,6 +5,7 @@ import {
   EDITORIAL_IMAGES,
   type PageId,
 } from '../data/coachData';
+import AchievementsCertificatesSection from './AchievementsCertificatesSection';
 
 interface AboutViewProps {
   onNavigate: (page: PageId) => void;
@@ -109,11 +110,11 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
           <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border border-black/12 bg-white p-7">
             <div>
               <p className="text-xs font-bold tracking-[0.16em] text-[#090A0A] uppercase">
-                Explore Training &amp; Upcoming Starts
+                Explore Hybrid Training &amp; Arenas
               </p>
               <p className="mt-1 text-sm text-[#4B4E4B]">
-                Review weekly distance logs, structured hybrid splits, and 2026–2027 competition
-                entries.
+                Review weekly hybrid strength splits, HYROX engine blocks, and competitive career
+                milestones.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -122,20 +123,22 @@ export default function AboutView({ onNavigate }: AboutViewProps) {
                 onClick={() => onNavigate('racing')}
                 className="border border-black/25 bg-[#F7F6F2] px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#090A0A] uppercase transition-colors hover:border-black"
               >
-                Race Calendar
+                Arenas &amp; Honours
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('training')}
                 className="inline-flex items-center gap-2 bg-[#090A0A] px-5 py-3 text-xs font-bold tracking-[0.14em] text-[#C5F36A] uppercase transition-colors hover:bg-[#171919]"
               >
-                Training &amp; Coaching
+                Hybrid Coaching
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
       </section>
+
+      <AchievementsCertificatesSection surface="light" />
     </div>
   );
 }
