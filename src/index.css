@@ -5,14 +5,15 @@
   --font-editorial: "Cormorant Garamond", serif;
   --font-sans: "Manrope", sans-serif;
 
-  --color-obsidian: #090A0A;
-  --color-graphite: #171919;
+  --color-obsidian: #0F100F;
+  --color-graphite: #1D1F1D;
   --color-canvas: #F7F6F2;
   --color-bone: #EDEBE5;
   --color-pure: #FFFFFF;
-  --color-charcoal: #4B4E4B;
+  --color-charcoal: #555853;
   --color-stone: #A4A49C;
   --color-lime: #C5F36A;
+  --color-olive: #4F6328;
 }
 
 @layer base {
@@ -20,7 +21,7 @@
     scroll-behavior: smooth;
     font-family: var(--font-sans);
     background-color: #F7F6F2;
-    color: #090A0A;
+    color: #0F100F;
   }
 
   .tabular-nums {
@@ -32,7 +33,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #090A0A;
+    outline: 2px solid #0F100F;
     outline-offset: 2px;
   }
 }
@@ -49,20 +50,56 @@
 /* Subtle architectural grid for light surfaces */
 .editorial-grid-light {
   background-image:
-    linear-gradient(to right, rgba(9, 10, 10, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 10, 10, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 16, 15, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 16, 15, 0.04) 1px, transparent 1px);
   background-size: 96px 96px;
 }
 
 .editorial-grid-bone {
   background-image:
-    linear-gradient(to right, rgba(9, 10, 10, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(9, 10, 10, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(15, 16, 15, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 16, 15, 0.045) 1px, transparent 1px);
   background-size: 96px 96px;
+}
+
+/* Seamless infinite horizontal ticker with hover pause */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 42s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 54s linear infinite;
+  will-change: transform;
+}
+
+.marquee-container:hover .marquee-track,
+.marquee-container:hover .marquee-track-slow,
+.marquee-container:focus-within .marquee-track,
+.marquee-container:focus-within .marquee-track-slow {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .marquee-track,
+  .marquee-track-slow {
+    animation: none;
   }
 }

@@ -1,8 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { COACH_PROFILE, type PageId } from '../data/coachData';
-import BrandMark from './BrandMark';
+import { ATHLETE_PROFILE, type PageId } from '../data/portfolioData';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -11,10 +10,10 @@ interface NavbarProps {
 
 const DESKTOP_NAV_ITEMS: { id: PageId; label: string }[] = [
   { id: 'about', label: 'About' },
-  { id: 'performance', label: 'Performance' },
-  { id: 'racing', label: 'Racing' },
   { id: 'training', label: 'Training' },
-  { id: 'journal', label: 'Journal' },
+  { id: 'events', label: 'Events' },
+  { id: 'certificates', label: 'Certificates' },
+  { id: 'gallery', label: 'Gallery' },
 ];
 
 const MOBILE_NAV_ITEMS: { id: PageId; label: string }[] = [
@@ -38,19 +37,16 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
   return (
     <header className="fixed top-0 right-0 left-0 z-40 border-b border-black/10 bg-[#F7F6F2]/94 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Single-line Brand Wordmark */}
+        {/* Zone 1: Single-line Brand Wordmark (Home) */}
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="flex shrink-0 items-center gap-3 text-left whitespace-nowrap"
+          className="font-display-athletic shrink-0 text-2xl tracking-[0.04em] text-[#0F100F] uppercase whitespace-nowrap transition-opacity hover:opacity-75"
         >
-          <BrandMark size="sm" />
-          <span className="font-display-athletic text-2xl tracking-[0.04em] text-[#090A0A] uppercase">
-            {COACH_PROFILE.fullName}
-          </span>
+          {ATHLETE_PROFILE.fullName}
         </button>
 
-        {/* Zone 2: 5 concise single-line nav links */}
+        {/* Zone 2: 5 concise single-line navigation links */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-6 lg:flex">
           {DESKTOP_NAV_ITEMS.map((item) => {
             const active = currentPage === item.id;
@@ -60,7 +56,7 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => handleNav(item.id)}
                 className={`relative shrink-0 py-2 text-xs font-semibold tracking-[0.14em] uppercase whitespace-nowrap transition-colors ${
-                  active ? 'text-[#090A0A]' : 'text-[#4B4E4B] hover:text-[#090A0A]'
+                  active ? 'text-[#0F100F]' : 'text-[#555853] hover:text-[#0F100F]'
                 }`}
               >
                 {item.label}
@@ -68,9 +64,11 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
                   <motion.span
                     layoutId="nav-active-underline"
                     transition={
-                      prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 34 }
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 34 }
                     }
-                    className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#090A0A]"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 bg-[#0F100F]"
                   />
                 )}
               </button>
@@ -85,8 +83,8 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
             onClick={() => handleNav('contact')}
             className={`hidden shrink-0 px-5 py-2.5 text-xs font-bold tracking-[0.14em] uppercase whitespace-nowrap transition-colors sm:inline-flex ${
               currentPage === 'contact'
-                ? 'bg-[#C5F36A] text-[#090A0A]'
-                : 'bg-[#090A0A] text-[#C5F36A] hover:bg-[#171919]'
+                ? 'bg-[#C5F36A] text-[#0F100F]'
+                : 'bg-[#0F100F] text-[#C5F36A] hover:bg-[#1D1F1D]'
             }`}
           >
             Contact
@@ -97,7 +95,7 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
-            className="inline-flex h-11 w-11 items-center justify-center border border-black/15 bg-white text-[#090A0A] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center border border-black/15 bg-white text-[#0F100F] lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -124,14 +122,14 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
                     key={item.id}
                     type="button"
                     onClick={() => handleNav(item.id)}
-                    className={`flex min-h-[54px] w-full items-center justify-between py-3 text-left transition-colors ${
-                      active ? 'text-[#090A0A]' : 'text-[#4B4E4B]'
+                    className={`flex min-h-[52px] w-full items-center justify-between py-3 text-left transition-colors ${
+                      active ? 'text-[#0F100F]' : 'text-[#555853]'
                     }`}
                   >
                     <span className="font-display-athletic text-3xl tracking-wide uppercase">
                       {item.label}
                     </span>
-                    <span className="text-xs tracking-[0.2em] text-[#4B4E4B] tabular-nums">
+                    <span className="text-xs tracking-[0.2em] text-[#555853] tabular-nums">
                       0{idx + 1}
                     </span>
                   </button>
@@ -140,15 +138,15 @@ export default function Navbar({ currentPage, onNavigate }: NavbarProps) {
             </nav>
 
             <div className="pt-8">
-              <p className="font-editorial-serif text-xl italic text-[#4B4E4B]">
-                &ldquo;{COACH_PROFILE.philosophyQuote}&rdquo;
+              <p className="font-editorial-serif text-xl italic text-[#555853]">
+                &ldquo;{ATHLETE_PROFILE.philosophyQuote}&rdquo;
               </p>
               <button
                 type="button"
                 onClick={() => handleNav('contact')}
-                className="mt-6 flex min-h-[48px] w-full items-center justify-center bg-[#090A0A] px-6 py-3.5 text-xs font-bold tracking-[0.18em] text-[#C5F36A] uppercase"
+                className="mt-6 flex min-h-[48px] w-full items-center justify-center bg-[#0F100F] px-6 py-3.5 text-xs font-bold tracking-[0.18em] text-[#C5F36A] uppercase"
               >
-                Contact &amp; Coaching Enquiry
+                Contact
               </button>
             </div>
           </motion.div>

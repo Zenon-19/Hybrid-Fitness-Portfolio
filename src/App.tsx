@@ -1,44 +1,27 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import AboutView from './components/AboutView';
+import CertificatesView from './components/CertificatesView';
 import ContactView from './components/ContactView';
+import EventsView from './components/EventsView';
 import Footer from './components/Footer';
+import GalleryView from './components/GalleryView';
 import HomeView from './components/HomeView';
-import JournalView from './components/JournalView';
 import Navbar from './components/Navbar';
-import type { DisciplineTab } from './components/PerformanceSection';
-import PerformanceView from './components/PerformanceView';
-import RacingView from './components/RacingView';
 import TrainingView from './components/TrainingView';
-import type { PageId } from './data/coachData';
+import type { PageId } from './data/portfolioData';
 
 export function App() {
   const [currentPage, setCurrentPage] = useState<PageId>('home');
-  const [selectedDiscipline, setSelectedDiscipline] = useState<DisciplineTab>('hybrid');
-  const [prefilledService, setPrefilledService] = useState<string | undefined>(undefined);
-  const [prefilledNote, setPrefilledNote] = useState<string | undefined>(undefined);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [currentPage]);
 
-  const handleNavigate = (page: PageId, service?: string, note?: string) => {
-    setPrefilledService(service);
-    setPrefilledNote(note);
-    setCurrentPage(page);
-  };
-
-  const handleExploreDiscipline = (discipline?: DisciplineTab) => {
-    if (discipline) {
-      setSelectedDiscipline(discipline);
-    }
-    setCurrentPage('performance');
-  };
-
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#090A0A]">
-      <Navbar currentPage={currentPage} onNavigate={(page) => handleNavigate(page)} />
+    <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#0F100F]">
+      <Navbar currentPage={currentPage} onNavigate={setCurrentPage} />
 
       <main className="flex-1">
         <AnimatePresence mode="wait">
@@ -49,43 +32,18 @@ export function App() {
             exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             transition={{ duration: 0.22 }}
           >
-            {currentPage === 'home' && (
-              <HomeView
-                onNavigate={handleNavigate}
-                onExploreDiscipline={handleExploreDiscipline}
-              />
-            )}
-
-            {currentPage === 'about' && (
-              <AboutView onNavigate={(page) => handleNavigate(page)} />
-            )}
-
-            {currentPage === 'performance' && (
-              <PerformanceView
-                initialDiscipline={selectedDiscipline}
-                onSelectDiscipline={(d) => {
-                  if (d) setSelectedDiscipline(d);
-                }}
-              />
-            )}
-
-            {currentPage === 'racing' && <RacingView />}
-
-            {currentPage === 'training' && <TrainingView onNavigate={handleNavigate} />}
-
-            {currentPage === 'journal' && <JournalView />}
-
-            {currentPage === 'contact' && (
-              <ContactView
-                prefilledService={prefilledService}
-                prefilledNote={prefilledNote}
-              />
-            )}
+            {currentPage === 'home' && <HomeView onNavigate={setCurrentPage} />}
+            {currentPage === 'about' && <AboutView onNavigate={setCurrentPage} />}
+            {currentPage === 'training' && <TrainingView />}
+            {currentPage === 'events' && <EventsView onNavigate={setCurrentPage} />}
+            {currentPage === 'certificates' && <CertificatesView />}
+            {currentPage === 'gallery' && <GalleryView />}
+            {currentPage === 'contact' && <ContactView />}
           </motion.div>
         </AnimatePresence>
       </main>
 
-      <Footer onNavigate={(page) => handleNavigate(page)} />
+      <Footer onNavigate={setCurrentPage} />
     </div>
   );
 }

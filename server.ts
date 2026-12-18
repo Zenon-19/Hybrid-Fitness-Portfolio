@@ -4,11 +4,6 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import type {
-  AvailabilityDaySummary,
-  AvailabilitySlot,
-  EnquiryRecord,
-} from './src/types/studio.ts';
 
 dotenv.config();
 
@@ -18,16 +13,32 @@ const PORT = Number(process.env.PORT) || 3000;
 const isProd = process.env.NODE_ENV === 'production';
 
 const DATA_DIR = path.resolve(__dirname, 'data');
-const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
+const MESSAGES_FILE = path.join(DATA_DIR, 'contact-messages.json');
 
-const DEFAULT_SLOTS = [
-  '07:00 IST',
-  '08:30 IST',
-  '10:00 IST',
-  '17:00 IST',
-  '18:30 IST',
-  '20:00 IST',
-];
+interface ContactMessageRecord {
+  referenceId: string;
+  submittedAt: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+}
+
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_REQUESTS = 6;
+const ipRequests = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const timestamps = (ipRequests.get(ip) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (timestamps.length >= RATE_MAX_REQUESTS) {
+    ipRequests.set(ip, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  ipRequests.set(ip, timestamps);
+  return false;
+}
 
 function ensureDirs(): void {
   if (!fs.existsSync(DATA_DIR)) {
@@ -42,84 +53,51 @@ function atomicWriteJson(filePath: string, data: unknown): void {
   fs.renameSync(tmpPath, filePath);
 }
 
-function readEnquiries(): EnquiryRecord[] {
+function readMessages(): ContactMessageRecord[] {
   ensureDirs();
-  if (!fs.existsSync(ENQUIRIES_FILE)) {
+  if (!fs.existsSync(MESSAGES_FILE)) {
     return [];
   }
   try {
-    const raw = fs.readFileSync(ENQUIRIES_FILE, 'utf-8');
+    const raw = fs.readFileSync(MESSAGES_FILE, 'utf-8');
     const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((item) => ({
-      ...item,
-      status: item.status || 'new',
-    })) as EnquiryRecord[];
+    return Array.isArray(parsed) ? (parsed as ContactMessageRecord[]) : [];
   } catch {
     return [];
   }
 }
 
-function writeEnquiries(records: EnquiryRecord[]): void {
-  atomicWriteJson(ENQUIRIES_FILE, records);
-}
+async function dispatchOptionalNotification(record: ContactMessageRecord): Promise<void> {
+  const webhookUrl = process.env.CONTACT_WEBHOOK_URL?.trim();
+  if (!webhookUrl) return;
 
-function sanitizeCleanString(val: unknown, maxLen: number): string | null {
-  if (typeof val !== 'string') return null;
-  const trimmed = val.trim();
-  return trimmed.length > 0 ? trimmed.slice(0, maxLen) : null;
-}
-
-function getSlotsForDate(dateStr: string, enquiries: EnquiryRecord[]): AvailabilitySlot[] {
-  const bookedOnDate = new Set(
-    enquiries
-      .filter(
-        (e) =>
-          e.status !== 'archived' &&
-          e.preferredDate === dateStr &&
-          typeof e.preferredSlot === 'string'
-      )
-      .map((e) => e.preferredSlot as string)
-  );
-  return DEFAULT_SLOTS.map((time) => ({
-    time,
-    booked: bookedOnDate.has(time),
-  }));
-}
-
-function getUpcomingDays(count = 7): AvailabilityDaySummary[] {
-  const enquiries = readEnquiries();
-  const days: AvailabilityDaySummary[] = [];
-  const base = new Date();
-  for (let i = 0; i < count; i++) {
-    const d = new Date(base);
-    d.setDate(base.getDate() + i);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const dd = String(d.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}-${mm}-${dd}`;
-    const slots = getSlotsForDate(dateStr, enquiries);
-    const openCount = slots.filter((s) => !s.booked).length;
-    const label =
-      i === 0
-        ? 'Today'
-        : i === 1
-          ? 'Tomorrow'
-          : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-    days.push({
-      date: dateStr,
-      label,
-      openCount,
-      slots,
+  try {
+    const parsed = new URL(webhookUrl);
+    if (parsed.protocol !== 'https:') return;
+    await fetch(parsed.toString(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: 'portfolio_contact_message',
+        referenceId: record.referenceId,
+        submittedAt: record.submittedAt,
+        name: record.name,
+        email: record.email,
+        subject: record.subject,
+        message: record.message,
+      }),
+      signal: AbortSignal.timeout(4000),
     });
+  } catch (err) {
+    console.warn('Contact notification webhook skipped:', err);
   }
-  return days;
 }
 
 async function createApp() {
   ensureDirs();
   const app = express();
-  app.use(express.json({ limit: '2mb' }));
+  app.set('trust proxy', true);
+  app.use(express.json({ limit: '512kb' }));
 
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -128,131 +106,85 @@ async function createApp() {
     });
   });
 
-  app.get('/api/availability', (req, res) => {
-    const dateParam = typeof req.query.date === 'string' ? req.query.date.trim() : '';
-    if (dateParam) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
-        res.status(400).json({ error: 'Invalid date format. Use YYYY-MM-DD.' });
-        return;
-      }
-      const enquiries = readEnquiries();
-      const slots = getSlotsForDate(dateParam, enquiries);
-      res.json({ date: dateParam, slots });
+  app.post('/api/contact', async (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+
+    // Honeypot anti-spam trap: silently succeed if automated bot filled hidden field
+    const honeypot = typeof body.website === 'string' ? body.website.trim() : '';
+    if (honeypot.length > 0) {
+      res.status(200).json({
+        success: true,
+        referenceId: `MSG-${Date.now().toString(36).toUpperCase().slice(-6)}`,
+        submittedAt: new Date().toISOString(),
+      });
       return;
     }
 
-    res.json({ days: getUpcomingDays(7) });
-  });
+    // Timing check to filter instant bot POSTs without harming real users
+    const elapsedMs = Number(body.elapsedMs);
+    if (Number.isFinite(elapsedMs) && elapsedMs < 800) {
+      res.status(400).json({
+        error: 'Submission was too fast. Please wait a moment and try again.',
+      });
+      return;
+    }
 
-  app.post('/api/enquiry', (req, res) => {
-    const body = req.body as Record<string, unknown>;
-    const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
-    const rawAge = Number(body.age);
-    const contact = typeof body.contact === 'string' ? body.contact.trim() : '';
+    const clientIp = req.ip || 'unknown';
+    if (isRateLimited(clientIp)) {
+      res.status(429).json({
+        error: 'Too many messages sent recently. Please wait a few minutes and try again.',
+      });
+      return;
+    }
+
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
     const email = typeof body.email === 'string' ? body.email.trim() : '';
-    const fitnessGoal = typeof body.fitnessGoal === 'string' ? body.fitnessGoal.trim() : '';
-    const preferredService =
-      typeof body.preferredService === 'string' ? body.preferredService.trim() : '';
-    const trainingPreference =
-      typeof body.trainingPreference === 'string' ? body.trainingPreference.trim() : '';
-    const preferredDate = sanitizeCleanString(body.preferredDate, 20);
-    const preferredSlot = sanitizeCleanString(body.preferredSlot, 24);
-    const diagnosticSnapshot = sanitizeCleanString(body.diagnosticSnapshot, 300);
+    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
     const message = typeof body.message === 'string' ? body.message.trim() : '';
 
-    if (fullName.length < 2 || fullName.length > 120) {
-      res.status(400).json({ error: 'Please enter your full name (2–120 characters).' });
+    if (name.length < 2 || name.length > 100) {
+      res.status(400).json({ error: 'Please enter your name (2–100 characters).' });
       return;
     }
 
-    if (!Number.isFinite(rawAge) || rawAge < 10 || rawAge > 99) {
-      res.status(400).json({
-        error: 'Eligibility starts at age 10. Please enter a valid age between 10 and 99.',
-      });
+    if (!email || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
       return;
     }
 
-    const digitsOnly = contact.replace(/[\s\-()+]/g, '');
-    if (digitsOnly.length < 7 || digitsOnly.length > 16 || !/^\d+$/.test(digitsOnly)) {
-      res.status(400).json({
-        error: 'Please enter a valid contact / WhatsApp number (at least 7 digits).',
-      });
+    if (subject.length < 2 || subject.length > 140) {
+      res.status(400).json({ error: 'Please enter a subject (2–140 characters).' });
       return;
     }
 
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      res.status(400).json({ error: 'Please enter a valid email address or leave it blank.' });
+    if (message.length < 10 || message.length > 2000) {
+      res.status(400).json({ error: 'Please write a message (10–2000 characters).' });
       return;
     }
 
-    if (!fitnessGoal || !preferredService) {
-      res.status(400).json({
-        error: 'Please select your primary focus and preferred track.',
-      });
-      return;
-    }
-
-    const existing = readEnquiries();
-
-    if (preferredDate && preferredSlot) {
-      const taken = existing.some(
-        (e) =>
-          e.status !== 'archived' &&
-          e.preferredDate === preferredDate &&
-          e.preferredSlot === preferredSlot
-      );
-      if (taken) {
-        res.status(409).json({
-          error: `The ${preferredSlot} consultation slot on ${preferredDate} was just booked. Please select another time slot.`,
-        });
-        return;
-      }
-    }
-
-    const validPreference =
-      trainingPreference === 'Offline — Safdarjung Enclave, New Delhi' ||
-      trainingPreference === 'Online Coaching' ||
-      trainingPreference === 'Hybrid'
-        ? trainingPreference
-        : 'Offline — Safdarjung Enclave, New Delhi';
-
-    const referenceId = `SK-${Date.now().toString(36).toUpperCase().slice(-6)}`;
-    const record: EnquiryRecord = {
-      referenceId,
+    const record: ContactMessageRecord = {
+      referenceId: `MSG-${Date.now().toString(36).toUpperCase().slice(-6)}`,
       submittedAt: new Date().toISOString(),
-      status: 'new',
-      fullName,
-      age: Math.round(rawAge),
-      contact,
-      ...(email ? { email } : {}),
-      fitnessGoal,
-      preferredService,
-      trainingPreference: validPreference,
-      ...(preferredDate ? { preferredDate } : {}),
-      ...(preferredSlot ? { preferredSlot } : {}),
-      ...(diagnosticSnapshot ? { diagnosticSnapshot } : {}),
-      message: message.slice(0, 1500),
+      name,
+      email,
+      subject,
+      message,
     };
 
     try {
+      const existing = readMessages();
       existing.unshift(record);
-      writeEnquiries(existing);
+      atomicWriteJson(MESSAGES_FILE, existing);
+      await dispatchOptionalNotification(record);
       res.status(201).json({
         success: true,
         referenceId: record.referenceId,
         submittedAt: record.submittedAt,
-        summary: {
-          fullName: record.fullName,
-          preferredService: record.preferredService,
-          trainingPreference: record.trainingPreference,
-          preferredDate: record.preferredDate,
-          preferredSlot: record.preferredSlot,
-        },
       });
     } catch (err) {
-      console.error('Failed to persist enquiry:', err);
+      console.error('Failed to store contact message:', err);
       res.status(500).json({
-        error: 'Unable to record your enquiry right now. Please try again shortly.',
+        error: 'Unable to send your message right now. Please try again shortly.',
       });
     }
   });
@@ -269,10 +201,10 @@ async function createApp() {
     const pages = [
       '',
       '/#about',
-      '/#performance',
-      '/#racing',
       '/#training',
-      '/#journal',
+      '/#events',
+      '/#certificates',
+      '/#gallery',
       '/#contact',
     ];
     const urls = pages
